@@ -1,0 +1,34 @@
+services:
+  way2rise-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: way2rise-whatsapp-backend
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 15s
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      SQLITE_DB_PATH: /app/data/way2rise.db
+      PDF_OUTPUT_DIR: /app/generated/contracts
+      PUPPETEER_EXECUTABLE_PATH: /usr/bin/chromium
+    ports:
+      - "127.0.0.1:${HOST_PORT:-3100}:3000"
+    volumes:
+      - ./data:/app/data
+      - ./generated:/app/generated
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

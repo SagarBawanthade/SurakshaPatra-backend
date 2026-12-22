@@ -1,0 +1,2055 @@
+{
+  "version": "6.2",
+  "screens": [
+    {
+      "id": "WORK_TYPE_SELECTION",
+      "title": "Select Work Type",
+      "data": {},
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "RadioButtonsGroup",
+            "name": "work_type",
+            "label": "Select Work Category *",
+            "required": true,
+            "data-source": [
+              {
+                "id": "Civil",
+                "title": "Civil",
+                "description": "Structure, masonry & civil contract",
+                "enabled": true
+              },
+              {
+                "id": "Electrification",
+                "title": "Electrification",
+                "description": "Wiring, fixtures & DB (Lump Sum)",
+                "enabled": true
+              },
+              {
+                "id": "Plumbing",
+                "title": "Plumbing",
+                "description": "Piping, drainage & sanitary (Lump Sum)",
+                "enabled": true
+              },
+              {
+                "id": "Painting",
+                "title": "Painting",
+                "description": "Interior, exterior & enamel (Lump Sum)",
+                "enabled": true
+              },
+              {
+                "id": "Tiling",
+                "title": "Tiling",
+                "description": "Coming Soon",
+                "enabled": false
+              },
+              {
+                "id": "Furniture",
+                "title": "Furniture",
+                "description": "Coming Soon",
+                "enabled": false
+              },
+              {
+                "id": "Turnkey",
+                "title": "Turnkey",
+                "description": "Coming Soon",
+                "enabled": false
+              },
+              {
+                "id": "POP",
+                "title": "POP",
+                "description": "Coming Soon",
+                "enabled": false
+              },
+              {
+                "id": "Glass and Windows",
+                "title": "Glass and Windows",
+                "description": "Coming Soon",
+                "enabled": false
+              },
+              {
+                "id": "Waterproofing",
+                "title": "Waterproofing",
+                "description": "Coming Soon",
+                "enabled": false
+              }
+            ]
+          },
+          {
+            "type": "Footer",
+            "label": "Continue",
+            "on-click-action": {
+              "name": "navigate",
+              "next": {
+                "type": "screen",
+                "name": "CONTRACT_TYPE_SELECTION"
+              },
+              "payload": {
+                "work_type": "${form.work_type}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "CONTRACT_TYPE_SELECTION",
+      "title": "Contract Type",
+      "data": {
+        "work_type": {
+          "type": "string",
+          "__example__": "Civil"
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextSubheading",
+            "text": "`'Work Type: ' ${data.work_type}`"
+          },
+          {
+            "type": "RadioButtonsGroup",
+            "name": "contract_type",
+            "label": "Select Contract Type *",
+            "required": true,
+            "data-source": [
+              {
+                "id": "Labour Only",
+                "title": "Labour Only"
+              }
+            ]
+          },
+          {
+            "type": "Footer",
+            "label": "Continue",
+            "on-click-action": {
+              "name": "navigate",
+              "next": {
+                "type": "screen",
+                "name": "MEASUREMENT_TYPE_SELECTION"
+              },
+              "payload": {
+                "work_type": "${data.work_type}",
+                "contract_type": "${form.contract_type}",
+                "measurement_type": "Lumpsum"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "MEASUREMENT_TYPE_SELECTION",
+      "title": "Pricing Type",
+      "data": {
+        "work_type": {
+          "type": "string",
+          "__example__": "Civil"
+        },
+        "contract_type": {
+          "type": "string",
+          "__example__": "Labour Only"
+        },
+        "measurement_type": {
+          "type": "string",
+          "__example__": "Lumpsum"
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "RadioButtonsGroup",
+            "name": "civil_measurement",
+            "label": "Select Pricing Type *",
+            "visible": "`${data.work_type} == 'Civil'`",
+            "required": "`${data.work_type} == 'Civil'`",
+            "data-source": [
+              {
+                "id": "Lumpsum",
+                "title": "Lump Sum",
+                "description": "Fixed total amount",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "measurement_type": "Lumpsum"
+                  }
+                }
+              },
+              {
+                "id": "Per Unit",
+                "title": "Per Unit",
+                "description": "Rate per unit area",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "measurement_type": "Per Unit"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "RadioButtonsGroup",
+            "name": "trade_measurement",
+            "label": "Pricing Type (Lump Sum Only)",
+            "visible": "`${data.work_type} != 'Civil'`",
+            "required": "`${data.work_type} != 'Civil'`",
+            "data-source": [
+              {
+                "id": "Lumpsum",
+                "title": "Lump Sum",
+                "description": "Fixed total amount for this work",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "measurement_type": "Lumpsum"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "Footer",
+            "label": "Continue",
+            "on-click-action": {
+              "name": "navigate",
+              "next": {
+                "name": "WORK_SCOPE",
+                "type": "screen"
+              },
+              "payload": {
+                "work_type": "${data.work_type}",
+                "contract_type": "${data.contract_type}",
+                "measurement_type": "${data.measurement_type}",
+                "has_substructure": false,
+                "has_superstructure": false,
+                "has_compound_wall": false,
+                "trade_s1": "",
+                "trade_s2": "",
+                "trade_s3": "",
+                "trade_s4": "",
+                "trade_s5": "",
+                "trade_s6": "",
+                "trade_s7": ""
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORK_SCOPE",
+      "title": "Work Scope",
+      "data": {
+        "work_type": {
+          "type": "string",
+          "__example__": "Civil"
+        },
+        "contract_type": {
+          "type": "string",
+          "__example__": "Labour Only"
+        },
+        "measurement_type": {
+          "type": "string",
+          "__example__": "Lumpsum"
+        },
+        "has_substructure": {
+          "type": "boolean",
+          "__example__": false
+        },
+        "has_superstructure": {
+          "type": "boolean",
+          "__example__": false
+        },
+        "has_compound_wall": {
+          "type": "boolean",
+          "__example__": false
+        },
+        "trade_s1": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s2": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s3": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s4": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s5": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s6": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s7": {
+          "type": "string",
+          "__example__": ""
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextSubheading",
+            "text": "`'Civil (' ${data.measurement_type} ') – Work Scope'`",
+            "visible": "`${data.work_type} == 'Civil'`"
+          },
+          {
+            "type": "CheckboxGroup",
+            "name": "civil_subcategories",
+            "label": "Included Work Sections *",
+            "required": "`${data.work_type} == 'Civil'`",
+            "data-source": [
+              {
+                "id": "Substructure",
+                "title": "Substructure",
+                "description": "Up to Plinth Level",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "has_substructure": true
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "has_substructure": false
+                  }
+                }
+              },
+              {
+                "id": "Compound Wall",
+                "title": "Compound Wall",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "has_compound_wall": true
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "has_compound_wall": false
+                  }
+                }
+              },
+              {
+                "id": "Superstructure",
+                "title": "Superstructure",
+                "description": "Above Plinth Level",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "has_superstructure": true
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "has_superstructure": false
+                  }
+                }
+              }
+            ],
+            "visible": "`${data.work_type} == 'Civil'`",
+            "init-value": []
+          },
+          {
+            "type": "TextSubheading",
+            "text": "`'Category: ' ${data.work_type} ' (Lump Sum)'`",
+            "visible": "`${data.work_type} != 'Civil'`"
+          },
+          {
+            "type": "CheckboxGroup",
+            "name": "elec_scopes",
+            "label": "Electrical Scope (Optional)",
+            "required": false,
+            "visible": "`${data.work_type} == 'Electrification'`",
+            "data-source": [
+              {
+                "id": "Concealed Conduit",
+                "title": "Concealed Conduit",
+                "description": "Wall chasing & PVC conduit",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s1": "Concealed Conduit"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s1": ""
+                  }
+                }
+              },
+              {
+                "id": "Wiring Work",
+                "title": "Wiring Work",
+                "description": "Copper wiring & mains cable",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s2": "Wiring Work"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s2": ""
+                  }
+                }
+              },
+              {
+                "id": "Switches & Fittings",
+                "title": "Switches & Fittings",
+                "description": "Boards, fans & light fixtures",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s3": "Switches & Fittings"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s3": ""
+                  }
+                }
+              },
+              {
+                "id": "DB & Protection",
+                "title": "DB & Protection",
+                "description": "Distribution board, MCB, ELCB",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s4": "DB & Protection"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s4": ""
+                  }
+                }
+              },
+              {
+                "id": "Earthing & Safety",
+                "title": "Earthing & Safety",
+                "description": "Earthing & inverter backup",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s5": "Earthing & Safety"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s5": ""
+                  }
+                }
+              },
+              {
+                "id": "Testing & Commissioning",
+                "title": "Testing & Commissioning",
+                "description": "Load, continuity & safety test",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s6": "Testing & Commissioning"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s6": ""
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "CheckboxGroup",
+            "name": "plumbing_scopes",
+            "label": "Plumbing Scope (Optional)",
+            "required": false,
+            "visible": "`${data.work_type} == 'Plumbing'`",
+            "data-source": [
+              {
+                "id": "Water Supply",
+                "title": "Water Supply",
+                "description": "Cold & hot CPVC/UPVC piping",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s1": "Water Supply"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s1": ""
+                  }
+                }
+              },
+              {
+                "id": "Drainage & Waste Water",
+                "title": "Drainage & Waste Water",
+                "description": "SWR & soil drainage lines",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s2": "Drainage & Waste Water"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s2": ""
+                  }
+                }
+              },
+              {
+                "id": "Sanitary Fittings",
+                "title": "Sanitary Fittings",
+                "description": "WC, basin, taps & mixers",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s3": "Sanitary Fittings"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s3": ""
+                  }
+                }
+              },
+              {
+                "id": "Kitchen & Utility",
+                "title": "Kitchen & Utility",
+                "description": "Sink, RO & washing machine",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s4": "Kitchen & Utility"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s4": ""
+                  }
+                }
+              },
+              {
+                "id": "Rainwater & Vent",
+                "title": "Rainwater & Vent",
+                "description": "Terrace rainwater & vent pipes",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s5": "Rainwater & Vent"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s5": ""
+                  }
+                }
+              },
+              {
+                "id": "Water Tank & Pump",
+                "title": "Water Tank & Pump",
+                "description": "Overhead tank & pump line",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s6": "Water Tank & Pump"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s6": ""
+                  }
+                }
+              },
+              {
+                "id": "Testing & Commissioning",
+                "title": "Testing & Commissioning",
+                "description": "Pressure & leakage testing",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s7": "Testing & Commissioning"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s7": ""
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "CheckboxGroup",
+            "name": "painting_scopes",
+            "label": "Painting Scope (Optional)",
+            "required": false,
+            "visible": "`${data.work_type} == 'Painting'`",
+            "data-source": [
+              {
+                "id": "Surface Prep & Putty",
+                "title": "Surface Prep & Putty",
+                "description": "Scraping, 2 putty & primer",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s1": "Surface Prep & Putty"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s1": ""
+                  }
+                }
+              },
+              {
+                "id": "Interior Wall Painting",
+                "title": "Interior Wall Painting",
+                "description": "Interior emulsion coats",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s2": "Interior Wall Painting"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s2": ""
+                  }
+                }
+              },
+              {
+                "id": "Exterior Wall Painting",
+                "title": "Exterior Wall Painting",
+                "description": "Exterior weatherproof finish",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s3": "Exterior Wall Painting"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s3": ""
+                  }
+                }
+              },
+              {
+                "id": "Ceiling Painting",
+                "title": "Ceiling Painting",
+                "description": "Ceiling & POP paint finish",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s4": "Ceiling Painting"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s4": ""
+                  }
+                }
+              },
+              {
+                "id": "Wood & Metal Enamel",
+                "title": "Wood & Metal Enamel",
+                "description": "Doors, windows & grill enamel",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s5": "Wood & Metal Enamel"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s5": ""
+                  }
+                }
+              },
+              {
+                "id": "Waterproof Coating",
+                "title": "Waterproof Coating",
+                "description": "Damp-proof primer coating",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s6": "Waterproof Coating"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s6": ""
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "TextCaption",
+            "text": "Select included work items (optional; defaults to standard full scope if none checked).",
+            "visible": "`${data.work_type} != 'Civil'`"
+          },
+          {
+            "type": "Dropdown",
+            "name": "superstructure_floors",
+            "label": "Select Floors",
+            "required": "${data.has_superstructure}",
+            "data-source": [
+              {
+                "id": "GF",
+                "title": "GF (Ground Floor Only)"
+              },
+              {
+                "id": "G+1",
+                "title": "G+1 (Ground + 1 Floor)"
+              },
+              {
+                "id": "G+2",
+                "title": "G+2 (Ground + 2 Floors)"
+              },
+              {
+                "id": "G+3",
+                "title": "G+3 (Ground + 3 Floors)"
+              },
+              {
+                "id": "G+4",
+                "title": "G+4 (Ground + 4 Floors)"
+              },
+              {
+                "id": "G+5",
+                "title": "G+5 (Ground + 5 Floors)"
+              },
+              {
+                "id": "G+6",
+                "title": "G+6 (Ground + 6 Floors)"
+              }
+            ],
+            "visible": "`${data.has_superstructure} || ${data.work_type} != 'Civil'`"
+          },
+          {
+            "type": "Footer",
+            "label": "Continue to Rates",
+            "on-click-action": {
+              "name": "navigate",
+              "next": {
+                "name": "CONTRACT_RATE",
+                "type": "screen"
+              },
+              "payload": {
+                "work_type": "${data.work_type}",
+                "contract_type": "${data.contract_type}",
+                "measurement_type": "${data.measurement_type}",
+                "civil_subcategories": "${form.civil_subcategories}",
+                "superstructure_floors": "${form.superstructure_floors}",
+                "floors_count": "",
+                "has_substructure": "${data.has_substructure}",
+                "has_superstructure": "${data.has_superstructure}",
+                "has_compound_wall": "${data.has_compound_wall}",
+                "trade_s1": "${data.trade_s1}",
+                "trade_s2": "${data.trade_s2}",
+                "trade_s3": "${data.trade_s3}",
+                "trade_s4": "${data.trade_s4}",
+                "trade_s5": "${data.trade_s5}",
+                "trade_s6": "${data.trade_s6}",
+                "trade_s7": "${data.trade_s7}",
+                "rate_unit": "Lumpsum"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "CONTRACT_RATE",
+      "title": "Contract Rate",
+      "data": {
+        "work_type": {
+          "type": "string",
+          "__example__": "Civil"
+        },
+        "contract_type": {
+          "type": "string",
+          "__example__": "Labour Only"
+        },
+        "measurement_type": {
+          "type": "string",
+          "__example__": "Lumpsum"
+        },
+        "civil_subcategories": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "__example__": [
+            "Substructure",
+            "Superstructure"
+          ]
+        },
+        "superstructure_floors": {
+          "type": "string",
+          "__example__": "G+2"
+        },
+        "floors_count": {
+          "type": "string",
+          "__example__": ""
+        },
+        "has_substructure": {
+          "type": "boolean",
+          "__example__": true
+        },
+        "has_superstructure": {
+          "type": "boolean",
+          "__example__": true
+        },
+        "has_compound_wall": {
+          "type": "boolean",
+          "__example__": false
+        },
+        "rate_unit": {
+          "type": "string",
+          "__example__": "Lumpsum"
+        },
+        "trade_s1": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s2": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s3": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s4": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s5": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s6": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s7": {
+          "type": "string",
+          "__example__": ""
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextSubheading",
+            "text": "Fixed amounts by work section",
+            "visible": "`${data.work_type} == 'Civil' && ${data.measurement_type} == 'Lumpsum'`"
+          },
+          {
+            "type": "TextCaption",
+            "text": "* Required. Enter each selected section or floor amount in INR.",
+            "visible": "`${data.work_type} == 'Civil' && ${data.measurement_type} == 'Lumpsum'`"
+          },
+          {
+            "type": "TextSubheading",
+            "text": "Rates by work section",
+            "visible": "`${data.measurement_type} == 'Per Unit'`"
+          },
+          {
+            "type": "TextCaption",
+            "text": "* Required. Enter each selected section or floor rate in INR.",
+            "visible": "`${data.measurement_type} == 'Per Unit'`"
+          },
+          {
+            "type": "Dropdown",
+            "name": "rate_unit",
+            "label": "Measurement Unit *",
+            "required": "`${data.measurement_type} == 'Per Unit'`",
+            "data-source": [
+              {
+                "id": "Per Sq. Ft.",
+                "title": "Per Sq. Ft.",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "rate_unit": "Per Sq. Ft."
+                  }
+                }
+              },
+              {
+                "id": "Per Sq. Metre",
+                "title": "Per Sq. Metre",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "rate_unit": "Per Sq. Metre"
+                  }
+                }
+              }
+            ],
+            "visible": "`${data.measurement_type} == 'Per Unit'`"
+          },
+          {
+            "type": "TextInput",
+            "name": "substructure_rate",
+            "label": "Substructure (INR) *",
+            "helper-text": "Enter a positive INR value (up to 2 decimals).",
+            "input-type": "text",
+            "required": "${data.has_substructure}",
+            "visible": "${data.has_substructure}",
+            "pattern": "^([1-9][0-9]*(\\.[0-9]{1,2})?|0\\.(0[1-9]|[1-9][0-9]?))$"
+          },
+          {
+            "type": "TextSubheading",
+            "text": "`'Superstructure: ' ${data.superstructure_floors}`",
+            "visible": "${data.has_superstructure}"
+          },
+          {
+            "type": "TextInput",
+            "name": "ground_floor_rate",
+            "label": "Ground Floor (INR) *",
+            "helper-text": "Enter a positive INR value (up to 2 decimals).",
+            "input-type": "text",
+            "required": "${data.has_superstructure}",
+            "visible": "${data.has_superstructure}",
+            "pattern": "^([1-9][0-9]*(\\.[0-9]{1,2})?|0\\.(0[1-9]|[1-9][0-9]?))$"
+          },
+          {
+            "type": "TextInput",
+            "name": "floor_1_rate",
+            "label": "Floor 1 (INR) *",
+            "helper-text": "Enter a positive INR value (up to 2 decimals).",
+            "input-type": "text",
+            "required": "`${data.has_superstructure} && (${data.superstructure_floors} == 'G+1' || ${data.superstructure_floors} == 'G+2' || ${data.superstructure_floors} == 'G+3' || ${data.superstructure_floors} == 'G+4' || ${data.superstructure_floors} == 'G+5' || ${data.superstructure_floors} == 'G+6')`",
+            "visible": "`${data.has_superstructure} && (${data.superstructure_floors} == 'G+1' || ${data.superstructure_floors} == 'G+2' || ${data.superstructure_floors} == 'G+3' || ${data.superstructure_floors} == 'G+4' || ${data.superstructure_floors} == 'G+5' || ${data.superstructure_floors} == 'G+6')`",
+            "pattern": "^([1-9][0-9]*(\\.[0-9]{1,2})?|0\\.(0[1-9]|[1-9][0-9]?))$"
+          },
+          {
+            "type": "TextInput",
+            "name": "floor_2_rate",
+            "label": "Floor 2 (INR) *",
+            "helper-text": "Enter a positive INR value (up to 2 decimals).",
+            "input-type": "text",
+            "required": "`${data.has_superstructure} && (${data.superstructure_floors} == 'G+2' || ${data.superstructure_floors} == 'G+3' || ${data.superstructure_floors} == 'G+4' || ${data.superstructure_floors} == 'G+5' || ${data.superstructure_floors} == 'G+6')`",
+            "visible": "`${data.has_superstructure} && (${data.superstructure_floors} == 'G+2' || ${data.superstructure_floors} == 'G+3' || ${data.superstructure_floors} == 'G+4' || ${data.superstructure_floors} == 'G+5' || ${data.superstructure_floors} == 'G+6')`",
+            "pattern": "^([1-9][0-9]*(\\.[0-9]{1,2})?|0\\.(0[1-9]|[1-9][0-9]?))$"
+          },
+          {
+            "type": "TextInput",
+            "name": "floor_3_rate",
+            "label": "Floor 3 (INR) *",
+            "helper-text": "Enter a positive INR value (up to 2 decimals).",
+            "input-type": "text",
+            "required": "`${data.has_superstructure} && (${data.superstructure_floors} == 'G+3' || ${data.superstructure_floors} == 'G+4' || ${data.superstructure_floors} == 'G+5' || ${data.superstructure_floors} == 'G+6')`",
+            "visible": "`${data.has_superstructure} && (${data.superstructure_floors} == 'G+3' || ${data.superstructure_floors} == 'G+4' || ${data.superstructure_floors} == 'G+5' || ${data.superstructure_floors} == 'G+6')`",
+            "pattern": "^([1-9][0-9]*(\\.[0-9]{1,2})?|0\\.(0[1-9]|[1-9][0-9]?))$"
+          },
+          {
+            "type": "TextInput",
+            "name": "floor_4_rate",
+            "label": "Floor 4 (INR) *",
+            "helper-text": "Enter a positive INR value (up to 2 decimals).",
+            "input-type": "text",
+            "required": "`${data.has_superstructure} && (${data.superstructure_floors} == 'G+4' || ${data.superstructure_floors} == 'G+5' || ${data.superstructure_floors} == 'G+6')`",
+            "visible": "`${data.has_superstructure} && (${data.superstructure_floors} == 'G+4' || ${data.superstructure_floors} == 'G+5' || ${data.superstructure_floors} == 'G+6')`",
+            "pattern": "^([1-9][0-9]*(\\.[0-9]{1,2})?|0\\.(0[1-9]|[1-9][0-9]?))$"
+          },
+          {
+            "type": "TextInput",
+            "name": "floor_5_rate",
+            "label": "Floor 5 (INR) *",
+            "helper-text": "Enter a positive INR value (up to 2 decimals).",
+            "input-type": "text",
+            "required": "`${data.has_superstructure} && (${data.superstructure_floors} == 'G+5' || ${data.superstructure_floors} == 'G+6')`",
+            "visible": "`${data.has_superstructure} && (${data.superstructure_floors} == 'G+5' || ${data.superstructure_floors} == 'G+6')`",
+            "pattern": "^([1-9][0-9]*(\\.[0-9]{1,2})?|0\\.(0[1-9]|[1-9][0-9]?))$"
+          },
+          {
+            "type": "TextInput",
+            "name": "floor_6_rate",
+            "label": "Floor 6 (INR) *",
+            "helper-text": "Enter a positive INR value (up to 2 decimals).",
+            "input-type": "text",
+            "required": "`${data.has_superstructure} && (${data.superstructure_floors} == 'G+6')`",
+            "visible": "`${data.has_superstructure} && (${data.superstructure_floors} == 'G+6')`",
+            "pattern": "^([1-9][0-9]*(\\.[0-9]{1,2})?|0\\.(0[1-9]|[1-9][0-9]?))$"
+          },
+          {
+            "type": "TextInput",
+            "name": "compound_wall_rate",
+            "label": "Compound Wall (INR)*",
+            "helper-text": "Enter a positive INR value (up to 2 decimals).",
+            "input-type": "text",
+            "required": "${data.has_compound_wall}",
+            "visible": "${data.has_compound_wall}",
+            "pattern": "^([1-9][0-9]*(\\.[0-9]{1,2})?|0\\.(0[1-9]|[1-9][0-9]?))$"
+          },
+          {
+            "type": "TextCaption",
+            "text": "The contract total is the sum of all selected fixed amounts.",
+            "visible": "`${data.work_type} == 'Civil' && ${data.measurement_type} == 'Lumpsum'`"
+          },
+          {
+            "type": "TextCaption",
+            "text": "Enter the agreed fixed amount for the selected work in INR.",
+            "visible": "`${data.work_type} != 'Civil'`"
+          },
+          {
+            "type": "TextInput",
+            "name": "rate",
+            "label": "Lump Sum (INR) *",
+            "helper-text": "Enter a positive fixed contract amount in INR.",
+            "input-type": "text",
+            "required": "`${data.work_type} != 'Civil'`",
+            "pattern": "^([1-9][0-9]*(\\.[0-9]{1,2})?|0\\.(0[1-9]|[1-9][0-9]?))$",
+            "visible": "`${data.work_type} != 'Civil'`"
+          },
+          {
+            "type": "TextArea",
+            "name": "scope_notes",
+            "label": "Scope Notes (Opt.)",
+            "helper-text": "Optional: inclusions, exclusions, rooms, points or other work details.",
+            "required": false,
+            "visible": "`${data.measurement_type} == 'Lumpsum'`"
+          },
+          {
+            "type": "Footer",
+            "label": "Continue",
+            "on-click-action": {
+              "name": "navigate",
+              "next": {
+                "name": "OWNER_DETAILS",
+                "type": "screen"
+              },
+              "payload": {
+                "work_type": "${data.work_type}",
+                "contract_type": "${data.contract_type}",
+                "measurement_type": "${data.measurement_type}",
+                "civil_subcategories": "${data.civil_subcategories}",
+                "superstructure_floors": "${data.superstructure_floors}",
+                "floors_count": "${data.floors_count}",
+                "rate": "${form.rate}",
+                "rate_unit": "${data.rate_unit}",
+                "substructure_rate": "${form.substructure_rate}",
+                "superstructure_rate": "",
+                "compound_wall_rate": "${form.compound_wall_rate}",
+                "scope_notes": "${form.scope_notes}",
+                "has_substructure": "${data.has_substructure}",
+                "has_superstructure": "${data.has_superstructure}",
+                "has_compound_wall": "${data.has_compound_wall}",
+                "ground_floor_rate": "${form.ground_floor_rate}",
+                "floor_1_rate": "${form.floor_1_rate}",
+                "floor_2_rate": "${form.floor_2_rate}",
+                "floor_3_rate": "${form.floor_3_rate}",
+                "floor_4_rate": "${form.floor_4_rate}",
+                "floor_5_rate": "${form.floor_5_rate}",
+                "floor_6_rate": "${form.floor_6_rate}",
+                "trade_s1": "${data.trade_s1}",
+                "trade_s2": "${data.trade_s2}",
+                "trade_s3": "${data.trade_s3}",
+                "trade_s4": "${data.trade_s4}",
+                "trade_s5": "${data.trade_s5}",
+                "trade_s6": "${data.trade_s6}",
+                "trade_s7": "${data.trade_s7}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "OWNER_DETAILS",
+      "title": "Owner Details",
+      "data": {
+        "work_type": {
+          "type": "string",
+          "__example__": "Civil"
+        },
+        "contract_type": {
+          "type": "string",
+          "__example__": "Labour Only"
+        },
+        "measurement_type": {
+          "type": "string",
+          "__example__": "Lumpsum"
+        },
+        "civil_subcategories": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "__example__": [
+            "Substructure",
+            "Superstructure"
+          ]
+        },
+        "superstructure_floors": {
+          "type": "string",
+          "__example__": "G+2"
+        },
+        "floors_count": {
+          "type": "string",
+          "__example__": ""
+        },
+        "rate": {
+          "type": "string",
+          "__example__": "450000"
+        },
+        "rate_unit": {
+          "type": "string",
+          "__example__": "Lumpsum"
+        },
+        "substructure_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "superstructure_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "compound_wall_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "scope_notes": {
+          "type": "string",
+          "__example__": ""
+        },
+        "has_substructure": {
+          "type": "boolean",
+          "__example__": true
+        },
+        "has_superstructure": {
+          "type": "boolean",
+          "__example__": true
+        },
+        "has_compound_wall": {
+          "type": "boolean",
+          "__example__": false
+        },
+        "ground_floor_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "floor_1_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "floor_2_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "floor_3_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "floor_4_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "floor_5_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "floor_6_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s1": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s2": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s3": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s4": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s5": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s6": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s7": {
+          "type": "string",
+          "__example__": ""
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextInput",
+            "name": "owner_name",
+            "label": "Owner Full Name *",
+            "input-type": "text",
+            "required": true
+          },
+          {
+            "type": "TextInput",
+            "name": "owner_age",
+            "label": "Owner Age (Optional)",
+            "helper-text": "Optional: enter age in whole years, using digits only.",
+            "input-type": "text",
+            "required": false,
+            "pattern": "^([1-9][0-9]{0,2})?$"
+          },
+          {
+            "type": "TextInput",
+            "name": "owner_phone",
+            "label": "Owner Phone *",
+            "input-type": "phone",
+            "required": true
+          },
+          {
+            "type": "TextArea",
+            "name": "owner_address",
+            "label": "Owner Address *",
+            "required": true
+          },
+          {
+            "type": "TextInput",
+            "name": "owner_email",
+            "label": "Email (Optional)",
+            "input-type": "email",
+            "required": false
+          },
+          {
+            "type": "TextInput",
+            "name": "owner_gst",
+            "label": "Owner GST (Optional)",
+            "input-type": "text",
+            "required": false
+          },
+          {
+            "type": "Footer",
+            "label": "Continue",
+            "on-click-action": {
+              "name": "navigate",
+              "next": {
+                "type": "screen",
+                "name": "CONTRACTOR_DETAILS"
+              },
+              "payload": {
+                "work_type": "${data.work_type}",
+                "contract_type": "${data.contract_type}",
+                "measurement_type": "${data.measurement_type}",
+                "civil_subcategories": "${data.civil_subcategories}",
+                "superstructure_floors": "${data.superstructure_floors}",
+                "floors_count": "${data.floors_count}",
+                "rate": "${data.rate}",
+                "rate_unit": "${data.rate_unit}",
+                "substructure_rate": "${data.substructure_rate}",
+                "superstructure_rate": "${data.superstructure_rate}",
+                "compound_wall_rate": "${data.compound_wall_rate}",
+                "scope_notes": "${data.scope_notes}",
+                "owner_name": "${form.owner_name}",
+                "owner_age": "${form.owner_age}",
+                "owner_phone": "${form.owner_phone}",
+                "owner_address": "${form.owner_address}",
+                "owner_email": "${form.owner_email}",
+                "owner_gst": "${form.owner_gst}",
+                "has_substructure": "${data.has_substructure}",
+                "has_superstructure": "${data.has_superstructure}",
+                "has_compound_wall": "${data.has_compound_wall}",
+                "ground_floor_rate": "${data.ground_floor_rate}",
+                "floor_1_rate": "${data.floor_1_rate}",
+                "floor_2_rate": "${data.floor_2_rate}",
+                "floor_3_rate": "${data.floor_3_rate}",
+                "floor_4_rate": "${data.floor_4_rate}",
+                "floor_5_rate": "${data.floor_5_rate}",
+                "floor_6_rate": "${data.floor_6_rate}",
+                "trade_s1": "${data.trade_s1}",
+                "trade_s2": "${data.trade_s2}",
+                "trade_s3": "${data.trade_s3}",
+                "trade_s4": "${data.trade_s4}",
+                "trade_s5": "${data.trade_s5}",
+                "trade_s6": "${data.trade_s6}",
+                "trade_s7": "${data.trade_s7}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "CONTRACTOR_DETAILS",
+      "title": "Contractor Details",
+      "data": {
+        "work_type": {
+          "type": "string",
+          "__example__": "Civil"
+        },
+        "contract_type": {
+          "type": "string",
+          "__example__": "Labour Only"
+        },
+        "measurement_type": {
+          "type": "string",
+          "__example__": "Lumpsum"
+        },
+        "civil_subcategories": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "__example__": [
+            "Substructure",
+            "Superstructure"
+          ]
+        },
+        "superstructure_floors": {
+          "type": "string",
+          "__example__": "G+2"
+        },
+        "floors_count": {
+          "type": "string",
+          "__example__": ""
+        },
+        "rate": {
+          "type": "string",
+          "__example__": "450000"
+        },
+        "rate_unit": {
+          "type": "string",
+          "__example__": "Lumpsum"
+        },
+        "substructure_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "superstructure_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "compound_wall_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "scope_notes": {
+          "type": "string",
+          "__example__": ""
+        },
+        "owner_name": {
+          "type": "string",
+          "__example__": "Aarav Sharma"
+        },
+        "owner_age": {
+          "type": "string",
+          "__example__": "38"
+        },
+        "owner_phone": {
+          "type": "string",
+          "__example__": "919876543210"
+        },
+        "owner_address": {
+          "type": "string",
+          "__example__": "Pune"
+        },
+        "owner_email": {
+          "type": "string",
+          "__example__": ""
+        },
+        "owner_gst": {
+          "type": "string",
+          "__example__": ""
+        },
+        "has_substructure": {
+          "type": "boolean",
+          "__example__": true
+        },
+        "has_superstructure": {
+          "type": "boolean",
+          "__example__": true
+        },
+        "has_compound_wall": {
+          "type": "boolean",
+          "__example__": false
+        },
+        "ground_floor_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "floor_1_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "floor_2_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "floor_3_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "floor_4_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "floor_5_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "floor_6_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s1": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s2": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s3": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s4": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s5": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s6": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s7": {
+          "type": "string",
+          "__example__": ""
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextInput",
+            "name": "contractor_name",
+            "label": "Contractor Name *",
+            "input-type": "text",
+            "required": true
+          },
+          {
+            "type": "TextInput",
+            "name": "contractor_age",
+            "label": "Age (Optional)",
+            "helper-text": "Optional: enter age in whole years, using digits only.",
+            "input-type": "text",
+            "required": false,
+            "pattern": "^([1-9][0-9]{0,2})?$"
+          },
+          {
+            "type": "TextInput",
+            "name": "contractor_phone",
+            "label": "Contractor Phone *",
+            "input-type": "phone",
+            "required": true
+          },
+          {
+            "type": "TextArea",
+            "name": "contractor_address",
+            "label": "Contractor Address *",
+            "required": true
+          },
+          {
+            "type": "TextInput",
+            "name": "contractor_company",
+            "label": "Company (Optional)",
+            "input-type": "text",
+            "required": false
+          },
+          {
+            "type": "TextInput",
+            "name": "contractor_gst",
+            "label": "GST / ID (Optional)",
+            "input-type": "text",
+            "required": false
+          },
+          {
+            "type": "TextInput",
+            "name": "contractor_license",
+            "label": "Electrical License",
+            "input-type": "text",
+            "required": false,
+            "visible": "`${data.work_type} == 'Electrification'`",
+            "helper-text": "Optional: electrical contractor license number."
+          },
+          {
+            "type": "Footer",
+            "label": "Review Contract",
+            "on-click-action": {
+              "name": "navigate",
+              "next": {
+                "type": "screen",
+                "name": "DRAFT_CHECK"
+              },
+              "payload": {
+                "work_type": "${data.work_type}",
+                "contract_type": "${data.contract_type}",
+                "measurement_type": "${data.measurement_type}",
+                "civil_subcategories": "${data.civil_subcategories}",
+                "superstructure_floors": "${data.superstructure_floors}",
+                "floors_count": "${data.floors_count}",
+                "rate": "${data.rate}",
+                "rate_unit": "${data.rate_unit}",
+                "substructure_rate": "${data.substructure_rate}",
+                "superstructure_rate": "${data.superstructure_rate}",
+                "compound_wall_rate": "${data.compound_wall_rate}",
+                "scope_notes": "${data.scope_notes}",
+                "owner_name": "${data.owner_name}",
+                "owner_age": "${data.owner_age}",
+                "owner_phone": "${data.owner_phone}",
+                "owner_address": "${data.owner_address}",
+                "owner_email": "${data.owner_email}",
+                "owner_gst": "${data.owner_gst}",
+                "contractor_name": "${form.contractor_name}",
+                "contractor_age": "${form.contractor_age}",
+                "contractor_phone": "${form.contractor_phone}",
+                "contractor_address": "${form.contractor_address}",
+                "contractor_company": "${form.contractor_company}",
+                "contractor_gst": "${form.contractor_gst}",
+                "contractor_license": "${form.contractor_license}",
+                "has_substructure": "${data.has_substructure}",
+                "has_superstructure": "${data.has_superstructure}",
+                "has_compound_wall": "${data.has_compound_wall}",
+                "ground_floor_rate": "${data.ground_floor_rate}",
+                "floor_1_rate": "${data.floor_1_rate}",
+                "floor_2_rate": "${data.floor_2_rate}",
+                "floor_3_rate": "${data.floor_3_rate}",
+                "floor_4_rate": "${data.floor_4_rate}",
+                "floor_5_rate": "${data.floor_5_rate}",
+                "floor_6_rate": "${data.floor_6_rate}",
+                "trade_s1": "${data.trade_s1}",
+                "trade_s2": "${data.trade_s2}",
+                "trade_s3": "${data.trade_s3}",
+                "trade_s4": "${data.trade_s4}",
+                "trade_s5": "${data.trade_s5}",
+                "trade_s6": "${data.trade_s6}",
+                "trade_s7": "${data.trade_s7}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "DRAFT_CHECK",
+      "title": "Draft Check",
+      "terminal": true,
+      "success": true,
+      "data": {
+        "work_type": {
+          "type": "string",
+          "__example__": "Civil"
+        },
+        "contract_type": {
+          "type": "string",
+          "__example__": "Labour Only"
+        },
+        "measurement_type": {
+          "type": "string",
+          "__example__": "Lumpsum"
+        },
+        "civil_subcategories": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "__example__": [
+            "Substructure",
+            "Superstructure"
+          ]
+        },
+        "superstructure_floors": {
+          "type": "string",
+          "__example__": "G+2"
+        },
+        "floors_count": {
+          "type": "string",
+          "__example__": ""
+        },
+        "rate": {
+          "type": "string",
+          "__example__": "450000"
+        },
+        "rate_unit": {
+          "type": "string",
+          "__example__": "Lumpsum"
+        },
+        "substructure_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "superstructure_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "compound_wall_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "scope_notes": {
+          "type": "string",
+          "__example__": ""
+        },
+        "owner_name": {
+          "type": "string",
+          "__example__": "Aarav Sharma"
+        },
+        "owner_age": {
+          "type": "string",
+          "__example__": "38"
+        },
+        "owner_phone": {
+          "type": "string",
+          "__example__": "919876543210"
+        },
+        "owner_address": {
+          "type": "string",
+          "__example__": "Pune"
+        },
+        "owner_email": {
+          "type": "string",
+          "__example__": ""
+        },
+        "owner_gst": {
+          "type": "string",
+          "__example__": ""
+        },
+        "contractor_name": {
+          "type": "string",
+          "__example__": "Ramesh Verma"
+        },
+        "contractor_age": {
+          "type": "string",
+          "__example__": "42"
+        },
+        "contractor_phone": {
+          "type": "string",
+          "__example__": "919811112222"
+        },
+        "contractor_address": {
+          "type": "string",
+          "__example__": "Pune"
+        },
+        "contractor_company": {
+          "type": "string",
+          "__example__": ""
+        },
+        "contractor_gst": {
+          "type": "string",
+          "__example__": ""
+        },
+        "contractor_license": {
+          "type": "string",
+          "__example__": ""
+        },
+        "has_substructure": {
+          "type": "boolean",
+          "__example__": true
+        },
+        "has_superstructure": {
+          "type": "boolean",
+          "__example__": true
+        },
+        "has_compound_wall": {
+          "type": "boolean",
+          "__example__": false
+        },
+        "ground_floor_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "floor_1_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "floor_2_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "floor_3_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "floor_4_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "floor_5_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "floor_6_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s1": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s2": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s3": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s4": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s5": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s6": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s7": {
+          "type": "string",
+          "__example__": ""
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextHeading",
+            "text": "Review Contract Details"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'Work Type: ' ${data.work_type}`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'Contract Type: ' ${data.contract_type}`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'Measurement Type: ' ${data.measurement_type}`"
+          },
+          {
+            "type": "TextSubheading",
+            "text": "Included Work Sections",
+            "visible": "`${data.work_type} == 'Civil'`"
+          },
+          {
+            "type": "TextBody",
+            "text": "Substructure",
+            "visible": "${data.has_substructure}"
+          },
+          {
+            "type": "TextBody",
+            "text": "Superstructure",
+            "visible": "${data.has_superstructure}"
+          },
+          {
+            "type": "TextBody",
+            "text": "Compound Wall",
+            "visible": "${data.has_compound_wall}"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'Superstructure Floors: ' ${data.superstructure_floors}`",
+            "visible": "${data.has_superstructure}"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'Floors: ' ${data.superstructure_floors}`",
+            "visible": "`${data.work_type} != 'Civil' && ${data.superstructure_floors} != ''`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'• ' ${data.trade_s1}`",
+            "visible": "`${data.trade_s1} != ''`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'• ' ${data.trade_s2}`",
+            "visible": "`${data.trade_s2} != ''`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'• ' ${data.trade_s3}`",
+            "visible": "`${data.trade_s3} != ''`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'• ' ${data.trade_s4}`",
+            "visible": "`${data.trade_s4} != ''`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'• ' ${data.trade_s5}`",
+            "visible": "`${data.trade_s5} != ''`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'• ' ${data.trade_s6}`",
+            "visible": "`${data.trade_s6} != ''`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'• ' ${data.trade_s7}`",
+            "visible": "`${data.trade_s7} != ''`"
+          },
+          {
+            "type": "TextSubheading",
+            "text": "Agreed prices (INR)"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'Measurement Unit: ' ${data.rate_unit}`",
+            "visible": "`${data.measurement_type} == 'Per Unit'`"
+          },
+          {
+            "type": "TextCaption",
+            "text": "Lump Sum: total is the sum of the fixed amounts below.",
+            "visible": "`${data.work_type} == 'Civil' && ${data.measurement_type} == 'Lumpsum'`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'Total Lump Sum: INR ' ${data.rate}`",
+            "visible": "`${data.work_type} != 'Civil'`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'Substructure: INR ' ${data.substructure_rate}`",
+            "visible": "${data.has_substructure}"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'Ground Floor: INR ' ${data.ground_floor_rate}`",
+            "visible": "${data.has_superstructure}"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'Floor 1: INR ' ${data.floor_1_rate}`",
+            "visible": "`${data.has_superstructure} && (${data.superstructure_floors} == 'G+1' || ${data.superstructure_floors} == 'G+2' || ${data.superstructure_floors} == 'G+3' || ${data.superstructure_floors} == 'G+4' || ${data.superstructure_floors} == 'G+5' || ${data.superstructure_floors} == 'G+6')`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'Floor 2: INR ' ${data.floor_2_rate}`",
+            "visible": "`${data.has_superstructure} && (${data.superstructure_floors} == 'G+2' || ${data.superstructure_floors} == 'G+3' || ${data.superstructure_floors} == 'G+4' || ${data.superstructure_floors} == 'G+5' || ${data.superstructure_floors} == 'G+6')`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'Floor 3: INR ' ${data.floor_3_rate}`",
+            "visible": "`${data.has_superstructure} && (${data.superstructure_floors} == 'G+3' || ${data.superstructure_floors} == 'G+4' || ${data.superstructure_floors} == 'G+5' || ${data.superstructure_floors} == 'G+6')`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'Floor 4: INR ' ${data.floor_4_rate}`",
+            "visible": "`${data.has_superstructure} && (${data.superstructure_floors} == 'G+4' || ${data.superstructure_floors} == 'G+5' || ${data.superstructure_floors} == 'G+6')`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'Floor 5: INR ' ${data.floor_5_rate}`",
+            "visible": "`${data.has_superstructure} && (${data.superstructure_floors} == 'G+5' || ${data.superstructure_floors} == 'G+6')`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'Floor 6: INR ' ${data.floor_6_rate}`",
+            "visible": "`${data.has_superstructure} && (${data.superstructure_floors} == 'G+6')`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'Compound Wall: INR ' ${data.compound_wall_rate}`",
+            "visible": "${data.has_compound_wall}"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'Scope Notes: ' ${data.scope_notes}`",
+            "visible": "`${data.scope_notes} != ''`"
+          },
+          {
+            "type": "TextSubheading",
+            "text": "Owner"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'Name: ' ${data.owner_name}`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'Age: ' ${data.owner_age}`",
+            "visible": "`${data.owner_age} != ''`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'Phone: ' ${data.owner_phone}`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'Address: ' ${data.owner_address}`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'Email: ' ${data.owner_email}`",
+            "visible": "`${data.owner_email} != ''`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'GST: ' ${data.owner_gst}`",
+            "visible": "`${data.owner_gst} != ''`"
+          },
+          {
+            "type": "TextSubheading",
+            "text": "Contractor"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'Name: ' ${data.contractor_name}`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'Age: ' ${data.contractor_age}`",
+            "visible": "`${data.contractor_age} != ''`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'Phone: ' ${data.contractor_phone}`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'Address: ' ${data.contractor_address}`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'Company: ' ${data.contractor_company}`",
+            "visible": "`${data.contractor_company} != ''`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'GST / Tax ID: ' ${data.contractor_gst}`",
+            "visible": "`${data.contractor_gst} != ''`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'License No: ' ${data.contractor_license}`",
+            "visible": "`${data.work_type} == 'Electrification' && ${data.contractor_license} != ''`"
+          },
+          {
+            "type": "TextCaption",
+            "text": "Use the back arrow at the top left to revise any screen before final submission."
+          },
+          {
+            "type": "RadioButtonsGroup",
+            "name": "submission_stage",
+            "label": "Confirmation *",
+            "required": true,
+            "data-source": [
+              {
+                "id": "Final",
+                "title": "Final - Generate Contract PDF"
+              }
+            ]
+          },
+          {
+            "type": "Footer",
+            "label": "Submit Final Contract",
+            "on-click-action": {
+              "name": "complete",
+              "payload": {
+                "submission_stage": "${form.submission_stage}",
+                "work_type": "${data.work_type}",
+                "contract_type": "${data.contract_type}",
+                "measurement_type": "${data.measurement_type}",
+                "civil_subcategories": "${data.civil_subcategories}",
+                "superstructure_floors": "${data.superstructure_floors}",
+                "floors_count": "${data.floors_count}",
+                "rate": "${data.rate}",
+                "rate_unit": "${data.rate_unit}",
+                "substructure_rate": "${data.substructure_rate}",
+                "superstructure_rate": "${data.superstructure_rate}",
+                "compound_wall_rate": "${data.compound_wall_rate}",
+                "scope_notes": "${data.scope_notes}",
+                "owner_name": "${data.owner_name}",
+                "owner_age": "${data.owner_age}",
+                "owner_phone": "${data.owner_phone}",
+                "owner_address": "${data.owner_address}",
+                "owner_email": "${data.owner_email}",
+                "owner_gst": "${data.owner_gst}",
+                "contractor_name": "${data.contractor_name}",
+                "contractor_age": "${data.contractor_age}",
+                "contractor_phone": "${data.contractor_phone}",
+                "contractor_address": "${data.contractor_address}",
+                "contractor_company": "${data.contractor_company}",
+                "contractor_gst": "${data.contractor_gst}",
+                "contractor_license": "${data.contractor_license}",
+                "ground_floor_rate": "${data.ground_floor_rate}",
+                "floor_1_rate": "${data.floor_1_rate}",
+                "floor_2_rate": "${data.floor_2_rate}",
+                "floor_3_rate": "${data.floor_3_rate}",
+                "floor_4_rate": "${data.floor_4_rate}",
+                "floor_5_rate": "${data.floor_5_rate}",
+                "floor_6_rate": "${data.floor_6_rate}",
+                "trade_s1": "${data.trade_s1}",
+                "trade_s2": "${data.trade_s2}",
+                "trade_s3": "${data.trade_s3}",
+                "trade_s4": "${data.trade_s4}",
+                "trade_s5": "${data.trade_s5}",
+                "trade_s6": "${data.trade_s6}",
+                "trade_s7": "${data.trade_s7}"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,306 @@
+  <style>
+    @page {
+      size: A4;
+      margin: 16mm 15mm 16mm 15mm;
+    }
+
+    /* Reserve top blank area on page 1 for Indian non-judicial stamp paper */
+    @page :first {
+      margin: {{firstPageTopMargin}} 15mm 16mm 15mm;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Noto Sans Devanagari", "Lohit Devanagari", "Noto Sans", Arial, sans-serif;
+      color: #111827;
+      font-size: 10.8px;
+      line-height: 1.5;
+      margin: 0;
+      padding: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .doc-header {
+      text-align: center;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 9px;
+      margin-bottom: 12px;
+    }
+
+    .doc-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0 0 2px;
+    }
+
+    .doc-subtitle {
+      font-size: 11.8px;
+      font-weight: 700;
+      color: #334155;
+      margin: 0 0 8px;
+      letter-spacing: 0.3px;
+    }
+
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.2px;
+      background-color: #f8fafc;
+    }
+
+    .meta-table td {
+      border: 1px solid #cbd5e1;
+      padding: 5px 8px;
+      text-align: left;
+    }
+
+    .meta-table td.status-cell {
+      text-align: right;
+      width: 24%;
+    }
+
+    .badge {
+      display: inline-block;
+      background-color: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+      padding: 2px 7px;
+      border-radius: 3px;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .intro-para {
+      margin: 9px 0 12px;
+    }
+
+    .section {
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 12.2px;
+      font-weight: 700;
+      color: #0f172a;
+      background-color: #f1f5f9;
+      border-left: 4px solid #0f172a;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 4px 9px;
+      margin: 0 0 8px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    .subsection-title {
+      font-size: 11.2px;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 9px 0 4px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    .keep-together {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    p {
+      margin: 4px 0;
+    }
+
+    ul, ol {
+      margin: 4px 0 7px;
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 2.5px;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 10px;
+      font-size: 10.5px;
+    }
+
+    .data-table thead {
+      display: table-header-group;
+    }
+
+    .data-table tr {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .data-table th,
+    .data-table td {
+      border: 1px solid #94a3b8;
+      padding: 4.5px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .data-table thead th {
+      background-color: #0f172a;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 10.5px;
+    }
+
+    .data-table thead.light-head th {
+      background-color: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .data-table .col-label {
+      width: 34%;
+      background-color: #f8fafc;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .data-table .center {
+      text-align: center;
+    }
+
+    .parties-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 8px;
+      font-size: 10.4px;
+      page-break-inside: avoid;
+    }
+
+    .parties-table th,
+    .parties-table td {
+      border: 1px solid #94a3b8;
+      padding: 5px 8px;
+      vertical-align: top;
+    }
+
+    .parties-table thead th {
+      background-color: #0f172a;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .parties-table td.field-name {
+      width: 16%;
+      background-color: #f8fafc;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .parties-table td.field-val {
+      width: 34%;
+    }
+
+    .fill-blank {
+      color: #475569;
+      letter-spacing: 0.4px;
+    }
+
+    .muted-na {
+      color: #64748b;
+      font-style: italic;
+    }
+
+    .note-box {
+      border: 1px solid #94a3b8;
+      border-left: 4px solid #334155;
+      background-color: #f8fafc;
+      padding: 6px 10px;
+      margin: 7px 0;
+      page-break-inside: avoid;
+    }
+
+    .new-page-section {
+      page-break-before: always;
+      break-before: page;
+    }
+
+    .final-signature-page {
+      page-break-before: always;
+      break-before: page;
+      page-break-inside: avoid;
+      break-inside: avoid;
+      margin-bottom: 0;
+    }
+
+    .signature-block {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .extra-lines {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 12px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .extra-lines td {
+      border: 1px solid #cbd5e1;
+      height: 24px;
+      padding: 4px 8px;
+      font-size: 10.5px;
+    }
+
+    .extra-lines td.num {
+      width: 32px;
+      background-color: #f8fafc;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .sig-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 10.5px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .sig-table th,
+    .sig-table td {
+      border: 1px solid #94a3b8;
+      padding: 7px 10px;
+      width: 50%;
+      vertical-align: top;
+    }
+
+    .sig-table th {
+      background-color: #e2e8f0;
+      color: #0f172a;
+      text-align: left;
+    }
+
+    .sig-line {
+      margin: 15px 0 6px;
+    }
+
+    .attached-docs-block {
+      margin-top: 12px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .footer {
+      margin-top: 10px;
+      padding-top: 6px;
+      border-top: 1px solid #cbd5e1;
+      font-size: 9.2px;
+      color: #64748b;
+      text-align: center;
+    }
+  </style>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <title>बांधकाम मजुरी करारनामा (Per Unit) - {{contractNumber}}</title>
+{{> contractStyles}}
+</head>
+<body>
+  {{> civilHeaderAndParties
+      agreementTitle="बांधकाम मजुरी करारनामा"
+      agreementSubtitle="PER UNIT MEASUREMENT – CIVIL WORK AGREEMENT"
+      rateSummaryLabel="ठरलेला दर सारांश (Agreed Per Unit Rate)"}}
+
+  <section class="section">
+    <h2 class="section-title">3. कराराचे स्वरूप व कामाची व्याप्ती</h2>
+    <p>
+      हा करार <strong>PER UNIT MEASUREMENT ({{contractType}})</strong> स्वरूपाचा असून, प्रत्यक्ष पूर्ण झालेल्या कामाच्या मोजमापानुसार ठरविलेल्या दराने खालील कामे केली जातील.
+      {{#if isLabourWithMaterial}}मुख्य बांधकाम साहित्य व मजूर ठरलेल्या मानकांनुसार ठेकेदार पुरवेल.{{else}}हा करार केवळ <strong>LABOUR ONLY</strong> स्वरूपाचा असून मुख्य बांधकाम साहित्य मालक पुरवेल.{{/if}}
+    </p>
+    <ol>
+      <li>RCC काम (फाउंडेशन, कॉलम, बीम, स्लॅब, जिना इ.)</li>
+      <li>स्टील कटिंग, बेंडिंग व बांधणी (Binding).</li>
+      <li>शटरिंग लावणे व काढणे.</li>
+      <li>काँक्रीट टाकणे व संबंधित काम.</li>
+      <li>विटांचे बांधकाम (Brickwork).</li>
+      <li>आतील व बाहेरील प्लास्टर.</li>
+      <li>कंपाउंड वॉलचे RCC, विटांचे बांधकाम व प्लास्टर.</li>
+    </ol>
+    <p>
+      वरील कामांव्यतिरिक्त इतर कोणतेही काम या करारात समाविष्ट मानले जाणार नाही. अतिरिक्त कामासाठी दोन्ही पक्षांची पूर्वसंमती व स्वतंत्र दर निश्चित करणे आवश्यक राहील.
+    </p>
+  </section>
+
+  {{> civilCommonClauses}}
+
+  <section class="section">
+    <h2 class="section-title">8. कामाचे दर व मोजमाप (PER UNIT RATES)</h2>
+    <p>दोन्ही पक्षांच्या संमतीने प्रत्यक्ष मोजमापावर आधारित खालील युनिट दर निश्चित करण्यात येत आहेत:</p>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 42%;">कामाचा प्रकार (Subcategory / Floor)</th>
+          <th style="width: 28%;">युनिट (Unit)</th>
+          <th style="width: 30%;">ठरलेला दर (Rate)</th>
+        </tr>
+      </thead>
+      <tbody>
+{{> civilSectionRows
+    unitLabel=(lookup . "rateUnitDisplay")
+    notSelectedText="लागू नाही (Not Selected)"
+    showTotalRow=false}}
+      </tbody>
+    </table>
+
+    <h3 class="subsection-title">मोजमापाच्या अटी:</h3>
+    <ol>
+      <li>प्रत्यक्ष पूर्ण झालेल्या कामाचे मोजमाप मालक व ठेकेदार (किंवा अधिकृत प्रतिनिधी) यांच्या उपस्थितीत केले जाईल.</li>
+      <li>सबस्ट्रक्चर, सुपर स्ट्रक्चर व कंपाउंड वॉलचे मोजमाप स्वतंत्रपणे नोंदवावे; एकाच कामाचे दुबार बिलिंग करता येणार नाही.</li>
+      <li>मोजमापाबाबत वाद निर्माण झाल्यास दोन्ही पक्षांच्या संमतीने नियुक्त इंजिनिअरकडून तपासणी करून घेता येईल.</li>
+    </ol>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">9. पेमेंटच्या अटी (MEASUREMENT-BASED PAYMENT)</h2>
+    <ol>
+      <li>ठेकेदारास कामाच्या प्रगतीनुसार <strong>दर आठवड्याला / रनिंग बिलानुसार</strong> प्रत्यक्ष पूर्ण व मोजलेल्या कामाच्या प्रमाणात पेमेंट केले जाईल.</li>
+      <li>ठेकेदाराने पूर्ण केलेल्या कामाचा तपशील व मोजमाप मालकास सादर करावे; तपासणीनंतर देय रक्कम निश्चित केली जाईल.</li>
+      <li>अंतिम पेमेंट संपूर्ण काम व अंतिम मोजमाप तपासणी झाल्यानंतर आधी दिलेली सर्व साप्ताहिक पेमेंट व आगाऊ रक्कम वजा करून अदा केले जाईल (लागू असल्यास TDS कपात राहील).</li>
+      <li>सर्व पेमेंटची नोंद पावती किंवा बँक व्यवहाराद्वारे ठेवावी.</li>
+    </ol>
+  </section>
+
+  {{> civilClosingClauses
+      terminationSettlementNote="पूर्ण झालेल्या व स्वीकारलेल्या कामाचे संयुक्त मोजमाप करून देय रक्कम निश्चित करावी"}}
+
+  <section class="section">
+    <h2 class="section-title">ANNEXURE A – कामाचे दर व मोजमाप</h2>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 42%;">कामाचा प्रकार (Subcategory / Floor)</th>
+          <th style="width: 28%;">मोजमापाचे युनिट</th>
+          <th style="width: 30%;">ठरलेला दर</th>
+        </tr>
+      </thead>
+      <tbody>
+{{> civilSectionRows
+    unitLabel=(lookup . "rateUnitDisplay")
+    notSelectedText="लागू नाही"
+    showTotalRow=false}}
+      </tbody>
+    </table>
+
+    <h3 class="subsection-title">मोजमापाबाबत विशेष नोंदी:</h3>
+    <table class="data-table">
+      <tbody>
+        <tr><td class="col-label">1. प्लिंथ लेव्हलची मर्यादा</td><td>______________________________</td></tr>
+        <tr><td class="col-label">2. जिन्याचे काम समाविष्ट</td><td>होय / नाही</td></tr>
+        <tr><td class="col-label">3. बाल्कनी / पोर्च समाविष्ट</td><td>होय / नाही</td></tr>
+        <tr><td class="col-label">4. पॅरापेट वॉल समाविष्ट</td><td>होय / नाही</td></tr>
+        <tr><td class="col-label">5. कंपाउंड वॉलची उंची व जाडी</td><td>_________________________</td></tr>
+        <tr><td class="col-label">6. इतर अटी</td><td>{{#if projectDetails.scopeNotes}}{{projectDetails.scopeNotes}}{{else}}________________________________________{{/if}}</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  {{> civilAnnexuresFooter}}
+</body>
+</html>

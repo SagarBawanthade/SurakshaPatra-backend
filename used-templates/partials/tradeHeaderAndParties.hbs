@@ -1,0 +1,130 @@
+  <header class="doc-header">
+    <h1 class="doc-title">{{agreementTitle}}</h1>
+    <p class="doc-subtitle">{{agreementSubtitle}}</p>
+    <table class="meta-table">
+      <tr>
+        <td><strong>करार क्रमांक (Contract No):</strong> {{contractNumber}}</td>
+        <td><strong>करारनामा दिनांक:</strong> {{generatedDateFormatted}}</td>
+        <td class="status-cell"><span class="badge">{{submissionStage}} CONTRACT</span></td>
+      </tr>
+    </table>
+  </header>
+
+  <p class="intro-para">
+    आज दिनांक <strong>{{generatedDateFormatted}}</strong> रोजी खालील पक्षांमध्ये हा <strong>{{tradeAgreementLabel}}</strong> करारनामा परस्पर संमतीने व पूर्ण विचारांती करण्यात येत आहे.
+  </p>
+
+  <section class="section">
+    <h2 class="section-title">1. करारातील पक्षांची माहिती (Contracting Parties)</h2>
+    <table class="parties-table">
+      <thead>
+        <tr>
+          <th colspan="2">प्रथम पक्ष – मालक (OWNER)</th>
+          <th colspan="2">{{contractorHeading}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="field-name">पूर्ण नाव</td>
+          <td class="field-val">{{ownerDetails.name}}</td>
+          <td class="field-name">पूर्ण नाव</td>
+          <td class="field-val">{{contractorDetails.name}}</td>
+        </tr>
+        <tr>
+          <td class="field-name">वय</td>
+          <td class="field-val">{{#if ownerDetails.age}}{{ownerDetails.age}} वर्षे{{else}}<span class="fill-blank">__________</span>{{/if}}</td>
+          <td class="field-name">वय</td>
+          <td class="field-val">{{#if contractorDetails.age}}{{contractorDetails.age}} वर्षे{{else}}<span class="fill-blank">__________</span>{{/if}}</td>
+        </tr>
+        <tr>
+          <td class="field-name">पत्ता</td>
+          <td class="field-val">{{ownerDetails.address}}</td>
+          <td class="field-name">पत्ता</td>
+          <td class="field-val">{{contractorDetails.address}}</td>
+        </tr>
+        <tr>
+          <td class="field-name">मोबाईल क्रमांक</td>
+          <td class="field-val">{{ownerDetails.phone}}</td>
+          <td class="field-name">मोबाईल क्रमांक</td>
+          <td class="field-val">{{contractorDetails.phone}}</td>
+        </tr>
+        <tr>
+          <td class="field-name">ईमेल (ऐच्छिक)</td>
+          <td class="field-val">{{#if ownerDetails.email}}{{ownerDetails.email}}{{else}}<span class="muted-na">—</span>{{/if}}</td>
+          <td class="field-name">कंपनी / फर्म</td>
+          <td class="field-val">{{#if contractorDetails.company}}{{contractorDetails.company}}{{else}}<span class="muted-na">—</span>{{/if}}</td>
+        </tr>
+        <tr>
+          <td class="field-name">GST क्र. (ऐच्छिक)</td>
+          <td class="field-val">{{#if ownerDetails.gst}}{{ownerDetails.gst}}{{else}}<span class="muted-na">—</span>{{/if}}</td>
+          <td class="field-name">GST क्र. (ऐच्छिक)</td>
+          <td class="field-val">{{#if contractorDetails.gst}}{{contractorDetails.gst}}{{else}}<span class="muted-na">—</span>{{/if}}</td>
+        </tr>
+        {{#if showContractorLicense}}
+        <tr>
+          <td class="field-name">नोंदणी संदर्भ</td>
+          <td class="field-val"><span class="muted-na">—</span></td>
+          <td class="field-name">परवाना क्र. (License No.)</td>
+          <td class="field-val">{{#if contractorDetails.license}}{{contractorDetails.license}}{{else}}<span class="fill-blank">______________</span>{{/if}}</td>
+        </tr>
+        {{/if}}
+      </tbody>
+    </table>
+
+    <p>यापुढे प्रथम पक्षास “मालक” व द्वितीय पक्षास “{{contractorShortRole}}” असे संबोधण्यात येईल.</p>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th colspan="2">Way2Rise करार सारांश (Contract Specification Summary)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="col-label">कामाचा प्रकार (Work Type)</td>
+          <td>{{workDisplayLabel}}</td>
+        </tr>
+        <tr>
+          <td class="col-label">कराराचा प्रकार (Contract Type)</td>
+          <td>{{contractType}}</td>
+        </tr>
+        <tr>
+          <td class="col-label">कामाची निवडलेली व्याप्ती (Selected Scope)</td>
+          <td>
+            {{#if categoryDetails.selectedText}}
+              {{categoryDetails.selectedText}}
+            {{else}}
+              सर्व मानक कामे (All Standard Scope Items)
+            {{/if}}
+          </td>
+        </tr>
+        {{#if projectDetails.floorsCount}}
+        <tr>
+          <td class="col-label">इमारत / मजले रचना (Floors)</td>
+          <td><strong>{{projectDetails.floorsCount}}</strong></td>
+        </tr>
+        {{/if}}
+        <tr>
+          <td class="col-label">करार पद्धत (Measurement Type)</td>
+          <td>Lump Sum (ठोक रक्कम करार)</td>
+        </tr>
+        <tr>
+          <td class="col-label">एकूण ठरलेली करार रक्कम (Total Lump Sum Value)</td>
+          <td><strong>₹ {{rate}}</strong> (Lumpsum)</td>
+        </tr>
+        {{#if projectDetails.scopeNotes}}
+        <tr>
+          <td class="col-label">विशेष व्याप्ती नोंद (Scope Notes)</td>
+          <td>{{projectDetails.scopeNotes}}</td>
+        </tr>
+        {{/if}}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section keep-together">
+    <h2 class="section-title">2. प्रकल्पाची माहिती (Project Information)</h2>
+    {{> projectInfoTable
+        workDisplayLabel=workDisplayLabel
+        drawingLabel=drawingLabel}}
+  </section>

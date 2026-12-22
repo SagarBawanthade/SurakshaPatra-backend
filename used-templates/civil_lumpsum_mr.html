@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <title>बांधकाम करारनामा (Lump Sum) - {{contractNumber}}</title>
+{{> contractStyles}}
+</head>
+<body>
+  {{> civilHeaderAndParties
+      agreementTitle="बांधकाम करारनामा (Lump Sum)"
+      agreementSubtitle="LUMP SUM – CIVIL CONSTRUCTION AGREEMENT"
+      rateSummaryLabel="एकूण ठरलेली करार रक्कम (Total Lump Sum Value)"}}
+
+  <section class="section">
+    <h2 class="section-title">3. कराराचे स्वरूप व कामाची व्याप्ती</h2>
+    <p>
+      हा करार <strong>LUMP SUM ({{contractType}})</strong> स्वरूपाचा असून, ठरलेल्या एकूण ठोक रकमेत खालील निश्चित बांधकाम कामे पूर्ण करण्यात येतील.
+      {{#if isLabourWithMaterial}}मुख्य बांधकाम साहित्य व मजूर ठरलेल्या मानकांनुसार ठेकेदार पुरवेल.{{else}}हा करार केवळ मजुरी (Labour Only) स्वरूपाचा असून मुख्य बांधकाम साहित्य मालक पुरवेल.{{/if}}
+    </p>
+    <ol>
+      <li>RCC काम (फाउंडेशन, कॉलम, बीम, स्लॅब, जिना इ.)</li>
+      <li>स्टील कटिंग, बेंडिंग व बांधणी (Binding).</li>
+      <li>शटरिंग लावणे व काढणे.</li>
+      <li>काँक्रीट टाकणे व संबंधित काम.</li>
+      <li>विटांचे बांधकाम (Brickwork).</li>
+      <li>आतील व बाहेरील प्लास्टर.</li>
+      <li>कंपाउंड वॉलचे RCC, विटांचे बांधकाम व प्लास्टर (करारात समाविष्ट असल्यास).</li>
+    </ol>
+    <p>
+      वरील निश्चित व्याप्तीव्यतिरिक्त कोणतेही अतिरिक्त काम या Lump Sum रकमेत समाविष्ट मानले जाणार नाही; अतिरिक्त कामासाठी दोन्ही पक्षांची पूर्वसंमती व स्वतंत्र रक्कम लेखी ठरविणे आवश्यक राहील.
+    </p>
+  </section>
+
+  {{> civilCommonClauses}}
+
+  <section class="section">
+    <h2 class="section-title">8. कराराची एकूण रक्कम (LUMP SUM CONTRACT VALUE)</h2>
+    <p>या कराराअंतर्गत ठरवलेले संपूर्ण सिव्हिल बांधकाम पूर्ण करण्यासाठी दोन्ही पक्षांनी विभागनिहाय व मजल्यानिहाय खालील निश्चित ठोक (Lump Sum) रक्कम मान्य केली आहे.</p>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 44%;">कामाचा विभाग / मजला (Section / Floor)</th>
+          <th style="width: 26%;">पद्धत (Pricing)</th>
+          <th style="width: 30%;">निश्चित रक्कम (₹)</th>
+        </tr>
+      </thead>
+      <tbody>
+{{> civilSectionRows
+    unitLabel="Lump Sum (ठोक रक्कम)"
+    notSelectedText="वगळलेले"
+    showTotalRow=true}}
+      </tbody>
+    </table>
+
+    <table class="data-table">
+      <tbody>
+        <tr>
+          <td class="col-label">एकूण करार रक्कम (Total Lump Sum)</td>
+          <td><strong>₹ {{rate}}</strong> (एकूण ठोक रक्कम)</td>
+        </tr>
+        <tr>
+          <td class="col-label">अक्षरी रुपये</td>
+          <td><span class="fill-blank">________________________________________</span></td>
+        </tr>
+        <tr>
+          <td class="col-label">या रकमेमध्ये समाविष्ट विभाग</td>
+          <td>
+            {{#if subcategoryDetails}}
+              {{subcategoryDetails.selectedText}}
+            {{else}}
+              Substructure, Superstructure, Compound Wall
+            {{/if}}
+          </td>
+        </tr>
+        <tr>
+          <td class="col-label">विशेष नोंदी / वगळलेली कामे</td>
+          <td>{{#if projectDetails.scopeNotes}}{{projectDetails.scopeNotes}}{{else}}<span class="fill-blank">________________________________________</span>{{/if}}</td>
+        </tr>
+      </tbody>
+    </table>
+    <ol>
+      <li>सदर करार हा निश्चित एकूण रकमेचा (Fixed Lump Sum) असल्यामुळे ठरलेल्या नकाशा व व्याप्तीतील कामासाठी प्रति चौरस फूट किंवा युनिट मोजमाप बिलिंग लागू राहणार नाही.</li>
+      <li>बांधकाम क्षेत्रफळ वाढविल्यास, अतिरिक्त मजला जोडल्यास किंवा मंजूर नकाशात मोठा बदल केल्यास त्यासाठी स्वतंत्र रक्कम लेखी स्वरूपात निश्चित करावी लागेल.</li>
+    </ol>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">9. पेमेंटच्या अटी – टप्प्यानुसार वेळापत्रक (MILESTONE PAYMENT SCHEDULE)</h2>
+    <p>एकूण Lump Sum रक्कम <strong>₹ {{rate}}</strong> चे पेमेंट कामाच्या खालील टप्प्यांनुसार केले जाईल:</p>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 65%;">बांधकामाचा टप्पा (Milestone)</th>
+          <th style="width: 35%;">देय रक्कम (₹)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>1. करारनामा स्वाक्षरी व काम सुरू करताना (Advance / Mobilization)</td><td>₹ ______________</td></tr>
+        <tr><td>2. Substructure व Plinth लेव्हल पूर्ण झाल्यावर</td><td>₹ ______________</td></tr>
+        <tr><td>3. Superstructure – कॉलम, बीम व स्लॅब (RCC) पूर्ण झाल्यावर</td><td>₹ ______________</td></tr>
+        <tr><td>4. विटांचे बांधकाम (Brickwork) व आतील-बाहेरील प्लास्टर पूर्ण झाल्यावर</td><td>₹ ______________</td></tr>
+        <tr><td>5. Compound Wall, दुरुस्ती व अंतिम तपासणी पूर्ण झाल्यावर (Final)</td><td>₹ ______________</td></tr>
+        <tr><td><strong>एकूण Lump Sum करार रक्कम</strong></td><td><strong>₹ {{rate}}</strong></td></tr>
+      </tbody>
+    </table>
+    <ol>
+      <li>प्रत्येक टप्प्याचे काम पूर्ण होऊन मालकाने तपासणी केल्यानंतरच संबंधित टप्प्याची रक्कम अदा केली जाईल; वरील टप्पे परस्पर लेखी संमतीने बदलता येतील.</li>
+      <li>अंतिम पेमेंट संपूर्ण काम पूर्ण व तपासणी झाल्यानंतर आधी दिलेली आगाऊ व टप्पा पेमेंट वजा करून अदा केले जाईल (लागू असल्यास TDS कपात राहील).</li>
+      <li>सर्व पेमेंटची नोंद पावती किंवा बँक व्यवहाराद्वारे ठेवावी.</li>
+    </ol>
+  </section>
+
+  {{> civilClosingClauses
+      terminationSettlementNote="करार समाप्त होईपर्यंत प्रत्यक्ष पूर्ण व स्वीकारलेल्या टप्प्यांच्या प्रमाणानुसार मूल्यांकन करून"}}
+
+  <section class="section">
+    <h2 class="section-title">ANNEXURE A – Lump Sum कामाची व्याप्ती व विभागनिहाय रक्कम</h2>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 44%;">कामाचा विभाग / मजला</th>
+          <th style="width: 26%;">पद्धत</th>
+          <th style="width: 30%;">निश्चित रक्कम (₹)</th>
+        </tr>
+      </thead>
+      <tbody>
+{{> civilSectionRows
+    unitLabel="Lump Sum"
+    notSelectedText="वगळलेले"
+    showTotalRow=true}}
+      </tbody>
+    </table>
+
+    <h3 class="subsection-title">व्याप्तीबाबत विशेष नोंदी:</h3>
+    <table class="data-table">
+      <tbody>
+        <tr><td class="col-label">1. प्लिंथ लेव्हलची मर्यादा</td><td>______________________________</td></tr>
+        <tr><td class="col-label">2. जिन्याचे काम समाविष्ट</td><td>होय / नाही</td></tr>
+        <tr><td class="col-label">3. बाल्कनी / पोर्च समाविष्ट</td><td>होय / नाही</td></tr>
+        <tr><td class="col-label">4. पॅरापेट वॉल समाविष्ट</td><td>होय / नाही</td></tr>
+        <tr><td class="col-label">5. कंपाउंड वॉलची उंची व लांबी</td><td>_________________________</td></tr>
+        <tr><td class="col-label">6. इतर अटी व वगळलेली कामे</td><td>{{#if projectDetails.scopeNotes}}{{projectDetails.scopeNotes}}{{else}}________________________________________{{/if}}</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  {{> civilAnnexuresFooter}}
+</body>
+</html>

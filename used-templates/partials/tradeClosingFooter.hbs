@@ -1,0 +1,31 @@
+  {{#if extraTermsHeading}}
+  <section class="section keep-together">
+    <h2 class="section-title">{{extraTermsHeading}}</h2>
+    <table class="extra-lines">
+      <tr><td class="num">1</td><td>&nbsp;</td></tr>
+      <tr><td class="num">2</td><td>&nbsp;</td></tr>
+      <tr><td class="num">3</td><td>&nbsp;</td></tr>
+      <tr><td class="num">4</td><td>&nbsp;</td></tr>
+    </table>
+  </section>
+  {{/if}}
+
+  <section class="section final-signature-page">
+    {{> signaturesAndWitnesses contractorHeading=contractorSignatureHeading}}
+
+    <div class="attached-docs-block">
+      <h2 class="section-title">करारासोबत जोडावयाची कागदपत्रे</h2>
+      <ol>
+        <li>{{docItem1}}</li>
+        <li>{{docItem2}}</li>
+        <li>{{docItem3}}</li>
+        <li>{{docItem4}}</li>
+        <li>{{docItem5}}</li>
+        {{#if docItem6}}<li>{{docItem6}}</li>{{/if}}
+      </ol>
+    </div>
+
+    <footer class="footer">
+      Generated automatically by Way2Rise Contract System &bull; Contract {{contractNumber}}
+    </footer>
+  </section>

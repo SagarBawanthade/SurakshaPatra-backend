@@ -1,0 +1,83 @@
+import path from 'node:path';
+import dotenv from 'dotenv';
+
+dotenv.config();
+
+function parseBoolean(value, defaultValue) {
+  if (value === undefined || value === '') return defaultValue;
+  return String(value).toLowerCase() === 'true';
+}
+
+function parseIntOrDefault(value, defaultValue) {
+  const parsed = Number.parseInt(value, 10);
+  return Number.isNaN(parsed) ? defaultValue : parsed;
+}
+
+function parseCssLengthOrDefault(value, defaultValue) {
+  const cleaned = String(value || '').trim();
+  return /^\d+(\.\d+)?(mm|cm|in|px|pt)$/.test(cleaned) ? cleaned : defaultValue;
+}
+
+export function loadConfig(overrides = {}) {
+  const env = process.env;
+
+  const base = {
+    env: env.NODE_ENV || 'development',
+    server: {
+      port: parseIntOrDefault(env.PORT, 3000),
+    },
+    logging: {
+      level: env.LOG_LEVEL || 'info',
+    },
+    whatsapp: {
+      apiVersion: env.WHATSAPP_API_VERSION || 'v21.0',
+      phoneNumberId: env.WHATSAPP_PHONE_NUMBER_ID || '',
+      accessToken: env.WHATSAPP_ACCESS_TOKEN || '',
+      verifyToken: env.WHATSAPP_VERIFY_TOKEN || '',
+      appSecret: env.WHATSAPP_APP_SECRET || '',
+      validateSignature: parseBoolean(env.VALIDATE_WEBHOOK_SIGNATURE, true),
+      timeoutMs: parseIntOrDefault(env.WHATSAPP_API_TIMEOUT_MS, 15000),
+      maxRetries: parseIntOrDefault(env.WHATSAPP_API_MAX_RETRIES, 3),
+      retryBaseMs: parseIntOrDefault(env.WHATSAPP_API_RETRY_BASE_MS, 500),
+    },
+    flow: {
+      name: env.WHATSAPP_FLOW_NAME || 'Way2Rise_Contract_Generator',
+      id: env.WHATSAPP_FLOW_ID || '',
+      cta: env.WHATSAPP_FLOW_CTA || 'Create Contract',
+      mode: env.WHATSAPP_FLOW_MODE || 'published',
+      initialScreen: env.WHATSAPP_FLOW_INITIAL_SCREEN || 'WORK_TYPE_SELECTION',
+    },
+    storage: {
+      dbPath: path.resolve(env.SQLITE_DB_PATH || './data/way2rise.db'),
+      pdfOutputDir: path.resolve(env.PDF_OUTPUT_DIR || './generated/contracts'),
+    },
+    pdf: {
+      firstPageTopMargin: parseCssLengthOrDefault(env.PDF_FIRST_PAGE_TOP_MARGIN, '90mm'),
+    },
+  };
+
+  return {
+    ...base,
+    ...overrides,
+    server: { ...base.server, ...(overrides.server || {}) },
+    logging: { ...base.logging, ...(overrides.logging || {}) },
+    whatsapp: { ...base.whatsapp, ...(overrides.whatsapp || {}) },
+    flow: { ...base.flow, ...(overrides.flow || {}) },
+    storage: { ...base.storage, ...(overrides.storage || {}) },
+    pdf: { ...base.pdf, ...(overrides.pdf || {}) },
+  };
+}
+
+export function validateConfig(config) {
+  const missing = [];
+  if (!config.whatsapp.verifyToken) missing.push('WHATSAPP_VERIFY_TOKEN');
+  if (!config.whatsapp.accessToken) missing.push('WHATSAPP_ACCESS_TOKEN');
+  if (!config.whatsapp.phoneNumberId) missing.push('WHATSAPP_PHONE_NUMBER_ID');
+  if (config.whatsapp.validateSignature && !config.whatsapp.appSecret) {
+    missing.push('WHATSAPP_APP_SECRET');
+  }
+  if (!config.flow.id && !config.flow.name) {
+    missing.push('WHATSAPP_FLOW_NAME or WHATSAPP_FLOW_ID');
+  }
+  return missing;
+}

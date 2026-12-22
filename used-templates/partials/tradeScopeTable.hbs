@@ -1,0 +1,25 @@
+  {{#if categoryDetails.sections}}
+  <section class="section keep-together">
+    <h2 class="section-title">3. निवडलेल्या कामांचा गोषवारा (Selected Scope Checklist)</h2>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 8%;">क्र.</th>
+          <th>कामाचा टप्पा / उपप्रकार</th>
+          <th style="width: 24%;" class="center">करारात समाविष्ट स्थिती</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each categoryDetails.sections}}
+        <tr>
+          <td class="center">{{this.serial}}</td>
+          <td>{{this.label}}</td>
+          <td class="center">
+            {{#if this.included}}<strong>✓ समाविष्ट</strong>{{else}}<span class="muted-na">समाविष्ट नाही</span>{{/if}}
+          </td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </section>
+  {{/if}}

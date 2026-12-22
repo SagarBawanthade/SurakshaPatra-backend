@@ -1,0 +1,67 @@
+        <tr>
+          <td><strong>Substructure (प्लिंथ लेव्हलपर्यंत)</strong></td>
+          <td>{{unitLabel}}</td>
+          <td>
+            {{#if subcategoryDetails}}
+              {{#if subcategoryDetails.hasSubstructure}}
+                {{#if subcategoryDetails.substructureRate}}<strong>₹ {{subcategoryDetails.substructureRate}}</strong>{{else}}₹ {{rate}}{{/if}}
+              {{else}}
+                <span class="muted-na">{{notSelectedText}}</span>
+              {{/if}}
+            {{else}}
+              ₹ {{rate}}
+            {{/if}}
+          </td>
+        </tr>
+        {{#if subcategoryDetails}}
+          {{#if subcategoryDetails.hasSuperstructure}}
+            {{#if subcategoryDetails.hasFloorRates}}
+              {{#each subcategoryDetails.floorRates}}
+        <tr>
+          <td><strong>Superstructure – {{this.label}}</strong></td>
+          <td>{{../unitLabel}}</td>
+          <td><strong>₹ {{this.rate}}</strong></td>
+        </tr>
+              {{/each}}
+            {{else}}
+        <tr>
+          <td><strong>Superstructure ({{subcategoryDetails.superstructureFloors}})</strong></td>
+          <td>{{unitLabel}}</td>
+          <td>{{#if subcategoryDetails.superstructureRate}}<strong>₹ {{subcategoryDetails.superstructureRate}}</strong>{{else}}₹ {{rate}}{{/if}}</td>
+        </tr>
+            {{/if}}
+          {{else}}
+        <tr>
+          <td><strong>Superstructure</strong></td>
+          <td>{{unitLabel}}</td>
+          <td><span class="muted-na">{{notSelectedText}}</span></td>
+        </tr>
+          {{/if}}
+        {{else}}
+        <tr>
+          <td><strong>Superstructure (GF)</strong></td>
+          <td>{{unitLabel}}</td>
+          <td>₹ {{rate}}</td>
+        </tr>
+        {{/if}}
+        <tr>
+          <td><strong>Compound Wall</strong></td>
+          <td>{{unitLabel}}</td>
+          <td>
+            {{#if subcategoryDetails}}
+              {{#if subcategoryDetails.hasCompoundWall}}
+                {{#if subcategoryDetails.compoundWallRate}}<strong>₹ {{subcategoryDetails.compoundWallRate}}</strong>{{else}}₹ {{rate}}{{/if}}
+              {{else}}
+                <span class="muted-na">{{notSelectedText}}</span>
+              {{/if}}
+            {{else}}
+              ₹ {{rate}}
+            {{/if}}
+          </td>
+        </tr>
+        {{#if showTotalRow}}
+        <tr>
+          <td colspan="2"><strong>एकूण Lump Sum करार रक्कम (Total Contract Value)</strong></td>
+          <td><strong>₹ {{rate}}</strong></td>
+        </tr>
+        {{/if}}

@@ -1,0 +1,50 @@
+    <table class="data-table">
+      <thead class="light-head">
+        <tr>
+          <th style="width: 36%;">तपशील</th>
+          <th>माहिती</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="col-label">1. बांधकामाचे ठिकाण</td>
+          <td>{{#if projectDetails.siteAddress}}{{projectDetails.siteAddress}}{{else}}<span class="fill-blank">____________________________________</span>{{/if}}</td>
+        </tr>
+        <tr>
+          <td class="col-label">2. गाव / शहर</td>
+          <td>{{#if projectDetails.siteVillageCity}}{{projectDetails.siteVillageCity}}{{else}}<span class="fill-blank">____________________________________</span>{{/if}}</td>
+        </tr>
+        <tr>
+          <td class="col-label">3. तालुका</td>
+          <td>{{#if projectDetails.siteTaluka}}{{projectDetails.siteTaluka}}{{else}}<span class="fill-blank">____________________________________</span>{{/if}}</td>
+        </tr>
+        <tr>
+          <td class="col-label">4. जिल्हा</td>
+          <td>{{#if projectDetails.siteDistrict}}{{projectDetails.siteDistrict}}{{else}}<span class="fill-blank">____________________________________</span>{{/if}}</td>
+        </tr>
+        <tr>
+          <td class="col-label">5. सर्व्हे / गट क्रमांक</td>
+          <td>{{#if projectDetails.surveyNumber}}{{projectDetails.surveyNumber}}{{else}}<span class="fill-blank">____________________________________</span>{{/if}}</td>
+        </tr>
+        <tr>
+          <td class="col-label">6. प्लॉट क्रमांक</td>
+          <td>{{#if projectDetails.plotNumber}}{{projectDetails.plotNumber}}{{else}}<span class="fill-blank">____________________________________</span>{{/if}}</td>
+        </tr>
+        <tr>
+          <td class="col-label">7. बांधकामाचा प्रकार</td>
+          <td>{{workDisplayLabel}} ({{contractType}} – {{measurementType}})</td>
+        </tr>
+        <tr>
+          <td class="col-label">8. मजल्यांची संख्या</td>
+          <td>{{#if projectDetails.floorsCount}}{{projectDetails.floorsCount}}{{else}}<span class="fill-blank">____________________________________</span>{{/if}}</td>
+        </tr>
+        <tr>
+          <td class="col-label">9. बांधकामाचे अंदाजे क्षेत्रफळ</td>
+          <td>{{#if projectDetails.plotArea}}{{projectDetails.plotArea}}{{else}}<span class="fill-blank">____________________________________</span>{{/if}}</td>
+        </tr>
+        <tr>
+          <td class="col-label">10. {{drawingLabel}}</td>
+          <td>होय / नाही</td>
+        </tr>
+      </tbody>
+    </table>
