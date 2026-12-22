@@ -1,9 +1,11 @@
+name: surakshapatra-backend
+
 services:
-  way2rise-backend:
+  surakshapatra-backend:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: way2rise-whatsapp-backend
+    container_name: surakshapatra-whatsapp-backend
     restart: unless-stopped
     init: true
     stop_grace_period: 15s
@@ -16,10 +18,12 @@ services:
       PDF_OUTPUT_DIR: /app/generated/contracts
       PUPPETEER_EXECUTABLE_PATH: /usr/bin/chromium
     ports:
-      - "127.0.0.1:${HOST_PORT:-3100}:3000"
+      - "127.0.0.1:${HOST_PORT:-3200}:3000"
     volumes:
       - ./data:/app/data
       - ./generated:/app/generated
+    networks:
+      - surakshapatra-network
     healthcheck:
       test:
         [
@@ -32,3 +36,8 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
+
+networks:
+  surakshapatra-network:
+    name: surakshapatra-network
+    driver: bridge

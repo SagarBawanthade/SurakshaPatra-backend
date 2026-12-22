@@ -1,0 +1,131 @@
+name: CI/CD Deploy to VPS
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: surakshapatra-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Test & Build Image
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
+        run: npm ci
+
+      - name: Configure Chromium for PDF tests
+        run: |
+          if command -v google-chrome >/dev/null 2>&1; then
+            echo "PUPPETEER_EXECUTABLE_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          elif command -v chromium >/dev/null 2>&1; then
+            echo "PUPPETEER_EXECUTABLE_PATH=$(command -v chromium)" >> "$GITHUB_ENV"
+          else
+            npx puppeteer browsers install chrome --install-deps
+          fi
+
+      - name: Run automated test suite
+        run: npm test
+
+      - name: Verify Docker image build
+        run: docker build -t surakshapatra-backend:ci .
+
+  deploy:
+    name: Deploy to VPS
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Configure SSH deploy key
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          if [ -z "$VPS_SSH_KEY" ] || [ -z "$VPS_HOST" ]; then
+            echo "Missing required secrets VPS_SSH_KEY or VPS_HOST" >&2
+            exit 1
+          fi
+          mkdir -p "$HOME/.ssh"
+          chmod 700 "$HOME/.ssh"
+          printf '%s\n' "$VPS_SSH_KEY" > "$HOME/.ssh/vps_deploy_key"
+          chmod 600 "$HOME/.ssh/vps_deploy_key"
+          SSH_PORT="${VPS_PORT:-22}"
+          ssh-keyscan -p "$SSH_PORT" -H "$VPS_HOST" >> "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/known_hosts"
+
+      - name: Deploy project container to VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_DEPLOY_PATH: ${{ secrets.VPS_DEPLOY_PATH }}
+        run: |
+          SSH_PORT="${VPS_PORT:-22}"
+          SSH_USER="${VPS_USER:-sagar}"
+          DEPLOY_PATH="${VPS_DEPLOY_PATH:-/home/sagar/surakshapatra-backend}"
+
+          ssh -i "$HOME/.ssh/vps_deploy_key" -p "$SSH_PORT" -o BatchMode=yes "${SSH_USER}@${VPS_HOST}" \
+            "DEPLOY_PATH='${DEPLOY_PATH}' bash -s" <<'EOF'
+          set -euo pipefail
+
+          if [ ! -d "$DEPLOY_PATH/.git" ]; then
+            echo "Deployment directory $DEPLOY_PATH is not initialized as a git repository." >&2
+            exit 1
+          fi
+
+          cd "$DEPLOY_PATH"
+
+          if [ ! -f .env ]; then
+            echo "Missing $DEPLOY_PATH/.env on VPS." >&2
+            exit 1
+          fi
+
+          mkdir -p data generated/contracts
+
+          git fetch origin main
+          git checkout main
+          git reset --hard origin/main
+
+          docker compose up -d --build --remove-orphans
+
+          HOST_PORT=$(grep -E '^HOST_PORT=' .env | tail -n 1 | cut -d= -f2- | tr -d "\"'\r " || true)
+          HOST_PORT="${HOST_PORT:-3200}"
+
+          for i in $(seq 1 30); do
+            STATUS=$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' surakshapatra-whatsapp-backend 2>/dev/null || echo "starting")
+            if [ "$STATUS" = "healthy" ] && curl -fsS "http://127.0.0.1:${HOST_PORT}/health" >/dev/null; then
+              echo "Deployment healthy on 127.0.0.1:${HOST_PORT}"
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "Container failed to become healthy within 60s" >&2
+          docker compose logs --tail=50
+          exit 1
+          EOF
+
+      - name: Clean up SSH key
+        if: always()
+        run: rm -f "$HOME/.ssh/vps_deploy_key"
