@@ -88,7 +88,7 @@ describe('Webhook integration', () => {
   });
 
   function setupTestApp() {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'w2r-int-'));
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sp-int-'));
     const appSecret = 'test_meta_app_secret';
     const verifyToken = 'test_verify_token';
 
@@ -171,7 +171,7 @@ describe('Webhook integration', () => {
     assert.equal(badSig.status, 403);
   });
 
-  it('launches Way2Rise_Contract_Generator on greetings and natural triggers, deduplicating repeats', async () => {
+  it('launches SurakshaPatra on greetings and natural triggers, deduplicating repeats', async () => {
     const { app, appSecret, whatsappClient } = setupTestApp();
 
     const triggers = [
@@ -315,7 +315,8 @@ describe('Webhook integration', () => {
     assert.equal(whatsappClient.calls.uploads.length, 1);
     assert.equal(whatsappClient.calls.documents.length, 1);
     assert.equal(whatsappClient.calls.documents[0].to, '919876543210');
-    assert.match(whatsappClient.calls.documents[0].caption, /Way2Rise Construction Contract Ready/);
+    assert.match(whatsappClient.calls.documents[0].caption, /Suraksha Patra Construction Contract Ready/);
+    assert.match(whatsappClient.calls.documents[0].caption, /SP-/);
     assert.match(whatsappClient.calls.documents[0].caption, /6,50,000/);
 
     const contracts = db.listContracts();
@@ -474,7 +475,7 @@ describe('Webhook integration', () => {
   });
 
   it('notifies customer politely when unexpected PDF failure occurs on Flow submission', async () => {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'w2r-fail-'));
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sp-fail-'));
     const appSecret = 'test_meta_app_secret';
     const config = loadConfig({
       logging: { level: 'silent' },

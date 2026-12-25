@@ -14,7 +14,7 @@ import { validateStandardCategory } from '../src/contract/categories/standardCat
 import { ValidationError } from '../src/utils/errors.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const FLOW_JSON_PATH = path.resolve(__dirname, '../flows/Way2Rise_Contract_Generator.json');
+const FLOW_JSON_PATH = path.resolve(__dirname, '../flows/SurakshaPatra.json');
 
 function baseParties() {
   return {
@@ -390,7 +390,7 @@ describe('contractValidator', () => {
     );
   });
 
-  it('matches flows/Way2Rise_Contract_Generator.json multi-category Civil + Lumpsum trade routing', () => {
+  it('matches flows/SurakshaPatra.json multi-category Civil + Lumpsum trade routing', () => {
     const flowJson = JSON.parse(fs.readFileSync(FLOW_JSON_PATH, 'utf8'));
     const workScreen = flowJson.screens.find((s) => s.id === 'WORK_TYPE_SELECTION');
     const draftScreen = flowJson.screens.find((s) => s.id === 'DRAFT_CHECK');

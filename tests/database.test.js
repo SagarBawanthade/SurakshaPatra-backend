@@ -33,7 +33,7 @@ describe('ContractDatabase', () => {
     const db = new ContractDatabase(':memory:');
 
     const first = db.createContractIfAbsent({
-      contractNumber: 'W2R-20261208-AAA111',
+      contractNumber: 'SP-20261208-AAA111',
       idempotencyKey: 'flow:tok_1',
       webhookEventId: 'wamid.flow.1',
       flowToken: 'tok_1',
@@ -48,7 +48,7 @@ describe('ContractDatabase', () => {
     });
 
     const duplicate = db.createContractIfAbsent({
-      contractNumber: 'W2R-20261208-BBB222',
+      contractNumber: 'SP-20261208-BBB222',
       idempotencyKey: 'flow:tok_1',
       webhookEventId: 'wamid.flow.2',
       flowToken: 'tok_1',
@@ -64,13 +64,13 @@ describe('ContractDatabase', () => {
 
     assert.equal(first.created, true);
     assert.equal(duplicate.created, false);
-    assert.equal(duplicate.contract.contract_number, 'W2R-20261208-AAA111');
+    assert.equal(duplicate.contract.contract_number, 'SP-20261208-AAA111');
 
     db.updateContractPdf(first.contract.id, '/tmp/contract.pdf');
     db.updateContractMediaUploaded(first.contract.id, 'media_999');
     db.markContractSent(first.contract.id);
 
-    const saved = db.getContractByNumber('W2R-20261208-AAA111');
+    const saved = db.getContractByNumber('SP-20261208-AAA111');
     assert.equal(saved.delivery_status, 'sent');
     assert.equal(saved.whatsapp_media_id, 'media_999');
 

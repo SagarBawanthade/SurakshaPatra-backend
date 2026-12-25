@@ -14,7 +14,7 @@ export function isContractTriggerMessage(rawBody) {
   if (!normalized) return false;
   if (TRIGGER_KEYWORDS.includes(normalized)) return true;
 
-  // Allow common natural phrases like "hi there", "hello way2rise", "start contract",
+  // Allow common natural phrases like "hi there", "hello surakshapatra", "start contract",
   // "hiii", or Marathi greetings like "नमस्कार सुरक्षापत्र"
   if (/^H+I+$/.test(normalized)) return true;
 
@@ -30,8 +30,8 @@ export function isContractTriggerMessage(rawBody) {
     }
     if (
       normalized.includes('CONTRACT') ||
-      normalized.includes('WAY2RISE') ||
       normalized.includes('SURAKSHAPATRA') ||
+      normalized.includes('SURAKSHA PATRA') ||
       normalized.includes('करार') ||
       normalized.includes('सुरक्षापत्र')
     ) {
@@ -251,7 +251,7 @@ export class ConversationHandler {
         ].join('\n'),
       });
 
-      const flowToken = `w2r_${senderPhone}_${crypto.randomUUID()}`;
+      const flowToken = `sp_${senderPhone}_${crypto.randomUUID()}`;
       await this.whatsappClient.sendFlowMessage({
         to: senderPhone,
         headerText: 'सुरक्षापत्र – बांधकाम करारनामा',

@@ -1,7 +1,7 @@
 /**
  * Canonical domain values and WhatsApp Flow response_json field mappings.
  *
- * Since the Meta Flow JSON for `Way2Rise_Contract_Generator` will be connected
+ * Since the Meta Flow JSON for `SurakshaPatra` will be connected
  * separately, this module centralizes every expected field name and alias.
  * Update FIELD_ALIASES below if your Meta Flow screens use different field names.
  */
@@ -302,7 +302,6 @@ export const TRIGGER_KEYWORDS = Object.freeze([
   'NEW CONTRACT',
   'CREATE CONTRACT',
   'GENERATE CONTRACT',
-  'WAY2RISE',
   'SURAKSHAPATRA',
   'SURAKSHA PATRA',
   'नमस्कार',

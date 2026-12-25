@@ -8,11 +8,11 @@ import { resolveTemplatePath, USED_TEMPLATES_DIR } from '../src/pdf/templateRegi
 
 describe('PdfGenerator', () => {
   it('renders Civil Lumpsum and Per Unit HTML templates from used-templates with configurable stamp margin', () => {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'w2r-html-'));
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sp-html-'));
     const generator = new PdfGenerator({ outputDir: tempDir });
 
     const civilLumpsumHtml = generator.renderHtml({
-      contractNumber: 'W2R-2026-002',
+      contractNumber: 'SP-2026-002',
       submissionStage: 'FINAL',
       workType: 'Civil',
       isTurnkey: false,
@@ -48,10 +48,13 @@ describe('PdfGenerator', () => {
     assert.match(civilLumpsumHtml, /Floor 1/);
     assert.match(civilLumpsumHtml, /600000/);
     assert.match(civilLumpsumHtml, /Boundary gate excluded/);
+    assert.match(civilLumpsumHtml, /Suraksha Patra करार सारांश/);
+    assert.match(civilLumpsumHtml, /Generated automatically by Suraksha Patra Contract System/);
+    assert.doesNotMatch(civilLumpsumHtml, /Way2Rise/i);
     assert.doesNotMatch(civilLumpsumHtml, /PER UNIT RATES/);
 
     const civilUnitHtml = generator.renderHtml({
-      contractNumber: 'W2R-2026-003',
+      contractNumber: 'SP-2026-003',
       submissionStage: 'FINAL',
       workType: 'Civil',
       isTurnkey: false,
@@ -99,7 +102,7 @@ describe('PdfGenerator', () => {
     assert.match(civilUnitHtml, /final-signature-page/);
 
     const customMarginHtml = generator.renderHtml({
-      contractNumber: 'W2R-2026-MARGIN',
+      contractNumber: 'SP-2026-MARGIN',
       submissionStage: 'FINAL',
       workType: 'Civil',
       isTurnkey: false,
@@ -145,7 +148,7 @@ describe('PdfGenerator', () => {
     );
 
     const elecHtml = generator.renderHtml({
-      contractNumber: 'W2R-2026-ELEC',
+      contractNumber: 'SP-2026-ELEC',
       submissionStage: 'FINAL',
       workType: 'Electrification',
       isTurnkey: false,
@@ -175,11 +178,14 @@ describe('PdfGenerator', () => {
     assert.doesNotMatch(elecHtml, /&amp;amp;/);
     assert.match(elecHtml, /EL-MH-2026/);
     assert.match(elecHtml, /ANNEXURE A – साहित्य पुरवठा नोंद/);
+    assert.match(elecHtml, /Suraksha Patra करार सारांश/);
+    assert.match(elecHtml, /Generated automatically by Suraksha Patra Contract System/);
+    assert.doesNotMatch(elecHtml, /Way2Rise/i);
     assert.match(elecHtml, /class="section final-signature-page"/);
     assert.match(elecHtml, /करार संमती व स्वाक्षऱ्या/);
 
     const plumbingHtml = generator.renderHtml({
-      contractNumber: 'W2R-2026-PLMB',
+      contractNumber: 'SP-2026-PLMB',
       submissionStage: 'FINAL',
       workType: 'Plumbing',
       isTurnkey: false,
@@ -199,7 +205,7 @@ describe('PdfGenerator', () => {
     assert.match(plumbingHtml, /करार संमती व स्वाक्षऱ्या/);
 
     const paintingHtml = generator.renderHtml({
-      contractNumber: 'W2R-2026-PNT',
+      contractNumber: 'SP-2026-PNT',
       submissionStage: 'FINAL',
       workType: 'Painting',
       isTurnkey: false,
@@ -221,12 +227,12 @@ describe('PdfGenerator', () => {
   });
 
   it('generates valid Civil Lumpsum and Per Unit PDF files', async () => {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'w2r-pdf-'));
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sp-pdf-'));
     const generator = new PdfGenerator({ outputDir: tempDir });
 
     try {
       const civilLumpsumPdf = await generator.generateContractPdf({
-        contractNumber: 'W2R-TEST-CIVIL-LS',
+        contractNumber: 'SP-TEST-CIVIL-LS',
         customerPhone: '919876543210',
         submissionStage: 'FINAL',
         workType: 'Civil',
@@ -242,13 +248,13 @@ describe('PdfGenerator', () => {
       assert.equal(fs.existsSync(civilLumpsumPdf.filePath), true);
       assert.equal(
         civilLumpsumPdf.fileName,
-        'Way2Rise_Civil_LumpSum_Aarav_Sharma_W2R-TEST-CIVIL-LS.pdf',
+        'SurakshaPatra_Civil_LumpSum_Aarav_Sharma_SP-TEST-CIVIL-LS.pdf',
       );
       assert.equal(civilLumpsumPdf.buffer.subarray(0, 5).toString('utf8'), '%PDF-');
       assert.ok(civilLumpsumPdf.buffer.length > 10000);
 
       const civilUnitPdf = await generator.generateContractPdf({
-        contractNumber: 'W2R-TEST-CIVIL-UNIT',
+        contractNumber: 'SP-TEST-CIVIL-UNIT',
         customerPhone: '919876543210',
         submissionStage: 'FINAL',
         workType: 'Civil',
@@ -264,7 +270,7 @@ describe('PdfGenerator', () => {
       assert.equal(fs.existsSync(civilUnitPdf.filePath), true);
       assert.equal(
         civilUnitPdf.fileName,
-        'Way2Rise_Civil_Per_Unit_Aarav_Sharma_W2R-TEST-CIVIL-UNIT.pdf',
+        'SurakshaPatra_Civil_Per_Unit_Aarav_Sharma_SP-TEST-CIVIL-UNIT.pdf',
       );
       assert.equal(civilUnitPdf.buffer.subarray(0, 5).toString('utf8'), '%PDF-');
       assert.ok(civilUnitPdf.buffer.length > 10000);
@@ -275,7 +281,7 @@ describe('PdfGenerator', () => {
         ['Painting', '92000', 'Painting'],
       ]) {
         const tradePdf = await generator.generateContractPdf({
-          contractNumber: `W2R-TEST-${expectedTag.toUpperCase()}`,
+          contractNumber: `SP-TEST-${expectedTag.toUpperCase()}`,
           customerPhone: '919876543210',
           submissionStage: 'FINAL',
           workType,
@@ -301,7 +307,7 @@ describe('PdfGenerator', () => {
         assert.equal(fs.existsSync(tradePdf.filePath), true);
         assert.equal(
           tradePdf.fileName,
-          `Way2Rise_${expectedTag}_LumpSum_Aarav_Sharma_W2R-TEST-${expectedTag.toUpperCase()}.pdf`,
+          `SurakshaPatra_${expectedTag}_LumpSum_Aarav_Sharma_SP-TEST-${expectedTag.toUpperCase()}.pdf`,
         );
         assert.equal(tradePdf.buffer.subarray(0, 5).toString('utf8'), '%PDF-');
         assert.ok(tradePdf.buffer.length > 10000);

@@ -54,7 +54,7 @@ export function createApp(dependencies = {}) {
   app.use(createRawJsonParser());
 
   app.get('/health', (_req, res) => {
-    res.status(200).json({ status: 'ok', service: 'way2rise-whatsapp-backend' });
+    res.status(200).json({ status: 'ok', service: 'surakshapatra-whatsapp-backend' });
   });
 
   const signatureMiddleware = createSignatureMiddleware({ config, logger });

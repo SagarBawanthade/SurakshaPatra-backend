@@ -18,7 +18,7 @@ const normalizedPhone = customerPhone.trim().replace(/^\+/, '');
 const uniqueSuffix = crypto.randomBytes(4).toString('hex');
 
 const baseFlowData = {
-  flow_token: `w2r_sim_${normalizedPhone}_${uniqueSuffix}`,
+  flow_token: `sp_sim_${normalizedPhone}_${uniqueSuffix}`,
   submission_stage: 'Final',
   owner_name: 'Aarav Sharma',
   owner_age: '38',

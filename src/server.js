@@ -18,7 +18,7 @@ export function startServer() {
   const app = createApp({ config, logger });
 
   const server = app.listen(config.server.port, () => {
-    logger.info('Way2Rise WhatsApp backend listening', {
+    logger.info('Suraksha Patra WhatsApp backend listening', {
       port: config.server.port,
       env: config.env,
       flowName: config.flow.id || config.flow.name,

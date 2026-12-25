@@ -14,7 +14,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
-      SQLITE_DB_PATH: /app/data/way2rise.db
+      SQLITE_DB_PATH: /app/data/surakshapatra.db
       PDF_OUTPUT_DIR: /app/generated/contracts
       PUPPETEER_EXECUTABLE_PATH: /usr/bin/chromium
     ports:

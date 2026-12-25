@@ -1,12 +1,12 @@
-# Way2Rise WhatsApp Construction Contract Automation Backend
+# Suraksha Patra WhatsApp Construction Contract Automation Backend
 
-Local Node.js + Express backend for **Way2Rise**, integrating with the WhatsApp Cloud API and WhatsApp Flows (`Way2Rise_Contract_Generator`), SQLite persistence, and HTML/CSS-to-PDF generation.
+Local Node.js + Express backend for **Suraksha Patra**, integrating with the WhatsApp Cloud API and WhatsApp Flows (`SurakshaPatra`), SQLite persistence, and HTML/CSS-to-PDF generation.
 
 ## Project Structure
 
 ```text
 ├── flows/
-│   └── Way2Rise_Contract_Generator.json  # Published WhatsApp Flow definition (Civil Lumpsum & Per Unit)
+│   └── SurakshaPatra.json                # Published WhatsApp Flow definition (Civil Lumpsum & Per Unit)
 ├── used-templates/
 │   ├── civil_lumpsum_mr.html             # Active Civil Lump Sum Marathi contract template
 │   ├── civil_unit_mr.html                # Active Civil Per Unit Marathi contract template

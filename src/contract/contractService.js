@@ -27,7 +27,7 @@ export function buildDocumentCaption(contractNumber, validated) {
     validated.rateUnit && validated.measurementType !== 'Lumpsum' ? ` (${validated.rateUnit})` : '';
 
   const lines = [
-    '✅ *Way2Rise Construction Contract Ready*',
+    '✅ *Suraksha Patra Construction Contract Ready*',
     '',
     `• *Contract No:* ${contractNumber}`,
     `• *Category:* ${categoryLine}`,
@@ -53,7 +53,7 @@ export function buildDocumentCaption(contractNumber, validated) {
 export function generateContractNumber() {
   const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, '');
   const randomPart = crypto.randomBytes(3).toString('hex').toUpperCase();
-  return `W2R-${datePart}-${randomPart}`;
+  return `SP-${datePart}-${randomPart}`;
 }
 
 export class ContractService {

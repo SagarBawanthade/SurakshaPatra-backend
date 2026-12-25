@@ -41,14 +41,14 @@ export function loadConfig(overrides = {}) {
       retryBaseMs: parseIntOrDefault(env.WHATSAPP_API_RETRY_BASE_MS, 500),
     },
     flow: {
-      name: env.WHATSAPP_FLOW_NAME || 'Way2Rise_Contract_Generator',
+      name: env.WHATSAPP_FLOW_NAME || 'SurakshaPatra',
       id: env.WHATSAPP_FLOW_ID || '',
       cta: env.WHATSAPP_FLOW_CTA || 'Create Contract',
       mode: env.WHATSAPP_FLOW_MODE || 'published',
       initialScreen: env.WHATSAPP_FLOW_INITIAL_SCREEN || 'WORK_TYPE_SELECTION',
     },
     storage: {
-      dbPath: path.resolve(env.SQLITE_DB_PATH || './data/way2rise.db'),
+      dbPath: path.resolve(env.SQLITE_DB_PATH || './data/surakshapatra.db'),
       pdfOutputDir: path.resolve(env.PDF_OUTPUT_DIR || './generated/contracts'),
     },
     pdf: {

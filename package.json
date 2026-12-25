@@ -1,7 +1,7 @@
 {
-  "name": "way2rise-whatsapp-backend",
+  "name": "surakshapatra-whatsapp-backend",
   "version": "1.0.0",
-  "description": "Way2Rise WhatsApp construction contract automation backend",
+  "description": "Suraksha Patra WhatsApp construction contract automation backend",
   "type": "module",
   "main": "src/server.js",
   "scripts": {
@@ -15,7 +15,7 @@
     "express",
     "sqlite",
     "pdf",
-    "way2rise"
+    "surakshapatra"
   ],
   "license": "UNLICENSED",
   "private": true,

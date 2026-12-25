@@ -99,9 +99,9 @@ export class WhatsAppClient {
 
   async sendFlowMessage({
     to,
-    headerText = 'Way2Rise Contract Generator',
+    headerText = 'Suraksha Patra Contract Generator',
     bodyText,
-    footerText = 'Powered by Way2Rise',
+    footerText = 'Powered by Suraksha Patra',
     flowId = this.config.flow.id,
     flowName = this.config.flow.name,
     flowCta = this.config.flow.cta,

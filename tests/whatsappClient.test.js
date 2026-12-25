@@ -16,7 +16,7 @@ function makeTestConfig() {
       retryBaseMs: 5,
     },
     flow: {
-      name: 'Way2Rise_Contract_Generator',
+      name: 'SurakshaPatra',
       id: '',
       cta: 'Create Contract',
       mode: 'published',
@@ -26,7 +26,7 @@ function makeTestConfig() {
 }
 
 describe('WhatsAppClient', () => {
-  it('sends flow message with Way2Rise_Contract_Generator parameters', async () => {
+  it('sends flow message with SurakshaPatra parameters', async () => {
     const calls = [];
     const mockHttp = {
       post: async (url, body, options) => {
@@ -46,10 +46,10 @@ describe('WhatsAppClient', () => {
     assert.equal(calls[0].url, '/messages');
     assert.equal(calls[0].options.headers.Authorization, 'Bearer test-token');
     assert.equal(calls[0].body.interactive.type, 'flow');
-    assert.deepEqual(calls[0].body.interactive.header, { type: 'text', text: 'Way2Rise Contract Generator' });
+    assert.deepEqual(calls[0].body.interactive.header, { type: 'text', text: 'Suraksha Patra Contract Generator' });
     assert.deepEqual(calls[0].body.interactive.body, { text: 'Tap to create contract' });
-    assert.deepEqual(calls[0].body.interactive.footer, { text: 'Powered by Way2Rise' });
-    assert.equal(calls[0].body.interactive.action.parameters.flow_name, 'Way2Rise_Contract_Generator');
+    assert.deepEqual(calls[0].body.interactive.footer, { text: 'Powered by Suraksha Patra' });
+    assert.equal(calls[0].body.interactive.action.parameters.flow_name, 'SurakshaPatra');
     assert.equal(calls[0].body.interactive.action.parameters.flow_token, 'tok_abc');
     assert.equal(calls[0].body.interactive.action.parameters.flow_action, 'navigate');
   });

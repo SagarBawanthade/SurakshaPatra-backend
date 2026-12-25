@@ -27,7 +27,7 @@ export function buildContractFilename(contractData = {}) {
       : sanitizeFilenameSegment(contractData.measurementType || '', 16);
   const ownerPart = sanitizeFilenameSegment(contractData.ownerDetails?.name || '', 24);
 
-  const parts = ['Way2Rise', workPart, measurementPart, ownerPart, safeContractNum].filter(Boolean);
+  const parts = ['SurakshaPatra', workPart, measurementPart, ownerPart, safeContractNum].filter(Boolean);
   return `${parts.join('_')}.pdf`;
 }
 
@@ -120,7 +120,7 @@ export class PdfGenerator {
   async getBrowser() {
     if (!this.browserPromise) {
       if (!this.userDataDir) {
-        this.userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'way2rise-chrome-'));
+        this.userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'surakshapatra-chrome-'));
       }
       const xdgConfigDir = path.join(this.userDataDir, 'xdg-config');
       const xdgCacheDir = path.join(this.userDataDir, 'xdg-cache');
