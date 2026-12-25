@@ -27,6 +27,7 @@ export async function startServer() {
       env: config.env,
       flowName: config.flow.id || config.flow.name,
       database: config.database?.provider || 'auto',
+      pdfStorage: app.locals.pdfStorage ? 'r2' : config.storage?.pdfStorageProvider || 'auto',
     });
   });
 

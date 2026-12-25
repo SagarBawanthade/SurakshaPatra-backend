@@ -50,6 +50,17 @@ export function loadConfig(overrides = {}) {
     storage: {
       dbPath: path.resolve(env.SQLITE_DB_PATH || './data/surakshapatra.db'),
       pdfOutputDir: path.resolve(env.PDF_OUTPUT_DIR || './generated/contracts'),
+      pdfStorageProvider: (env.PDF_STORAGE_PROVIDER || 'auto').trim().toLowerCase(),
+      r2: {
+        accountId: (env.R2_ACCOUNT_ID || '').trim(),
+        endpoint: (env.R2_ENDPOINT || '').trim(),
+        bucket: (env.R2_BUCKET || '').trim(),
+        accessKeyId: (env.R2_ACCESS_KEY_ID || '').trim(),
+        secretAccessKey: (env.R2_SECRET_ACCESS_KEY || '').trim(),
+        keyPrefix: (env.R2_KEY_PREFIX || 'contracts').trim().replace(/^\/+|\/+$/g, ''),
+        publicBaseUrl: (env.R2_PUBLIC_BASE_URL || '').trim().replace(/\/+$/g, ''),
+        signedUrlTtlSeconds: parseIntOrDefault(env.R2_SIGNED_URL_TTL_SECONDS, 900),
+      },
     },
     database: {
       provider: (env.DB_PROVIDER || 'auto').trim().toLowerCase(),
@@ -70,7 +81,11 @@ export function loadConfig(overrides = {}) {
     logging: { ...base.logging, ...(overrides.logging || {}) },
     whatsapp: { ...base.whatsapp, ...(overrides.whatsapp || {}) },
     flow: { ...base.flow, ...(overrides.flow || {}) },
-    storage: { ...base.storage, ...(overrides.storage || {}) },
+    storage: {
+      ...base.storage,
+      ...(overrides.storage || {}),
+      r2: { ...base.storage.r2, ...(overrides.storage?.r2 || {}) },
+    },
     database: { ...base.database, ...(overrides.database || {}) },
     pdf: { ...base.pdf, ...(overrides.pdf || {}) },
   };
@@ -89,6 +104,13 @@ export function validateConfig(config) {
   }
   if (config.database?.provider === 'mongodb' && !config.database?.mongodbUri) {
     missing.push('MONGODB_URI');
+  }
+  if (config.storage?.pdfStorageProvider === 'r2') {
+    const r2 = config.storage.r2 || {};
+    if (!r2.endpoint && !r2.accountId) missing.push('R2_ACCOUNT_ID or R2_ENDPOINT');
+    if (!r2.bucket) missing.push('R2_BUCKET');
+    if (!r2.accessKeyId) missing.push('R2_ACCESS_KEY_ID');
+    if (!r2.secretAccessKey) missing.push('R2_SECRET_ACCESS_KEY');
   }
   return missing;
 }

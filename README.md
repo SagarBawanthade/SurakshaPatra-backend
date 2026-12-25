@@ -36,6 +36,9 @@ Local Node.js + Express backend for **Suraksha Patra**, integrating with the Wha
 │   ├── pdf/
 │   │   ├── pdfGenerator.js               # Handlebars HTML rendering + Puppeteer A4 PDF generation
 │   │   └── templateRegistry.js           # Resolves active Civil templates exclusively from used-templates/
+│   ├── storage/
+│   │   ├── index.js                      # PDF storage provider selector (Cloudflare R2, GridFS, or local)
+│   │   └── r2Storage.js                  # Cloudflare R2 (S3-compatible) PDF upload, download & signed URLs
 │   ├── middleware/
 │   │   ├── rawBody.js                    # Raw request Buffer capture for HMAC verification
 │   │   ├── signatureVerification.js      # X-Hub-Signature-256 validation
@@ -66,16 +69,16 @@ Local Node.js + Express backend for **Suraksha Patra**, integrating with the Wha
    npm start
    ```
 
-## MongoDB Atlas Storage
+## MongoDB Atlas & Cloudflare R2 Storage
 
-Set `MONGODB_URI` in `.env` (with `DB_PROVIDER=auto` or `DB_PROVIDER=mongodb`) to store the entire workflow and generated PDFs in MongoDB Atlas:
+Set `MONGODB_URI` in `.env` (with `DB_PROVIDER=auto` or `DB_PROVIDER=mongodb`) to store the entire workflow metadata in MongoDB Atlas, and configure Cloudflare R2 (`R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`) to store generated PDF files in object storage:
 
-- **`webhook_events`**: Raw incoming Meta webhook events and atomic idempotency claims.
-- **`workflow_sessions`**: Complete customer workflow lifecycle (trigger message, Flow launch, WhatsApp delivery/read status updates, full raw Flow submission payload, validation outcomes, and linked contract/PDF).
-- **`contracts`**: Structured contract metadata (`ownerDetails`, `contractorDetails`, `projectDetails`, `subcategoryDetails`, `categoryDetails`, `rawFlowSubmission`, delivery status, and GridFS file reference).
-- **`contract_pdfs` (GridFS)**: Generated contract PDF binary files stored in `contract_pdfs.files` and `contract_pdfs.chunks`.
+- **`webhook_events`** (MongoDB Atlas): Raw incoming Meta webhook events and atomic idempotency claims.
+- **`workflow_sessions`** (MongoDB Atlas): Complete customer workflow lifecycle (trigger message, Flow launch, WhatsApp delivery/read status updates, full raw Flow submission payload, validation outcomes, and linked contract/PDF).
+- **`contracts`** (MongoDB Atlas): Structured contract metadata (`ownerDetails`, `contractorDetails`, `projectDetails`, `subcategoryDetails`, `categoryDetails`, `rawFlowSubmission`, delivery status, and Cloudflare R2 `pdf` reference).
+- **Cloudflare R2 (`R2_BUCKET`)**: Stores the generated PDF files under `<R2_KEY_PREFIX>/<YYYY>/<MM>/<filename>.pdf` (so MongoDB Atlas stays lightweight without storing PDF binary chunks).
 
-When `MONGODB_URI` is unset and `DB_PROVIDER=auto`, the server falls back to local SQLite (`SQLITE_DB_PATH`).
+When R2 credentials are unset, PDFs fall back to MongoDB GridFS (`contract_pdfs`) if `MONGODB_URI` is configured, or local disk (`./generated/contracts`) with SQLite (`SQLITE_DB_PATH`).
 
 ## Active Civil Contract Flow & Stamp Paper PDF Layout
 

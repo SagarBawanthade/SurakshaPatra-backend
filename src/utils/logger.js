@@ -18,6 +18,10 @@ const SENSITIVE_KEYS = new Set([
   'secret',
   'mongodburi',
   'mongodb_uri',
+  'accesskeyid',
+  'access_key_id',
+  'secretaccesskey',
+  'secret_access_key',
 ]);
 
 export function redact(value, depth = 0) {

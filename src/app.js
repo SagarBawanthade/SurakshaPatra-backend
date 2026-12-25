@@ -5,6 +5,7 @@ import { createRawJsonParser } from './middleware/rawBody.js';
 import { createSignatureMiddleware } from './middleware/signatureVerification.js';
 import { notFoundHandler, createErrorHandler } from './middleware/errorHandler.js';
 import { createDatabase, resolveDatabaseProvider } from './db/index.js';
+import { createPdfStorage, resolvePdfStorageProvider } from './storage/index.js';
 import { WhatsAppClient } from './whatsapp/client.js';
 import { PdfGenerator } from './pdf/pdfGenerator.js';
 import { ContractService } from './contract/contractService.js';
@@ -17,6 +18,13 @@ export function createApp(dependencies = {}) {
   const logger = dependencies.logger || createLogger(config.logging.level);
   const db = dependencies.db || createDatabase({ config, logger });
   const dbProvider = dependencies.db ? 'custom' : resolveDatabaseProvider(config);
+  const pdfStorage =
+    dependencies.pdfStorage !== undefined
+      ? dependencies.pdfStorage
+      : createPdfStorage({ config, logger });
+  const pdfStorageProvider =
+    dependencies.pdfStorageProvider ||
+    (dependencies.pdfStorage ? 'r2' : resolvePdfStorageProvider(config));
   const pdfGenerator =
     dependencies.pdfGenerator ||
     new PdfGenerator({
@@ -35,6 +43,7 @@ export function createApp(dependencies = {}) {
     new ContractService({
       db,
       pdfGenerator,
+      pdfStorage,
       whatsappClient,
       logger,
     });
@@ -59,6 +68,7 @@ export function createApp(dependencies = {}) {
       status: 'ok',
       service: 'surakshapatra-whatsapp-backend',
       database: dbProvider,
+      pdfStorage: pdfStorageProvider,
     });
   });
 
@@ -79,6 +89,7 @@ export function createApp(dependencies = {}) {
   app.locals.logger = logger;
   app.locals.db = db;
   app.locals.pdfGenerator = pdfGenerator;
+  app.locals.pdfStorage = pdfStorage;
   app.locals.whatsappClient = whatsappClient;
   app.locals.contractService = contractService;
   app.locals.conversationHandler = conversationHandler;

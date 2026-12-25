@@ -57,9 +57,10 @@ export function generateContractNumber() {
 }
 
 export class ContractService {
-  constructor({ db, pdfGenerator, whatsappClient, logger }) {
+  constructor({ db, pdfGenerator, pdfStorage = null, whatsappClient, logger }) {
     this.db = db;
     this.pdfGenerator = pdfGenerator;
+    this.pdfStorage = pdfStorage;
     this.whatsappClient = whatsappClient;
     this.logger = logger;
   }
@@ -116,7 +117,15 @@ export class ContractService {
 
     try {
       let pdfResult;
-      const existingBuffer = await this.db.getContractPdfBuffer?.(activeContract);
+      let existingBuffer = null;
+      if (activeContract.pdf_path && fs.existsSync(activeContract.pdf_path)) {
+        existingBuffer = fs.readFileSync(activeContract.pdf_path);
+      } else if (this.pdfStorage && activeContract.pdf?.storage === 'r2' && activeContract.pdf?.key) {
+        existingBuffer = await this.pdfStorage.downloadPdfBuffer(activeContract.pdf.key);
+      } else {
+        existingBuffer = await this.db.getContractPdfBuffer?.(activeContract);
+      }
+
       if (existingBuffer) {
         pdfResult = {
           filePath: activeContract.pdf_path,
@@ -126,12 +135,6 @@ export class ContractService {
               ? path.basename(activeContract.pdf_path)
               : `${activeContract.contract_number}.pdf`),
           buffer: existingBuffer,
-        };
-      } else if (activeContract.pdf_path && fs.existsSync(activeContract.pdf_path)) {
-        pdfResult = {
-          filePath: activeContract.pdf_path,
-          fileName: path.basename(activeContract.pdf_path),
-          buffer: fs.readFileSync(activeContract.pdf_path),
         };
       } else {
         pdfResult = await this.pdfGenerator.generateContractPdf({
@@ -150,8 +153,27 @@ export class ContractService {
           subcategoryDetails: validated.subcategoryDetails,
           categoryDetails: validated.categoryDetails,
         });
+
+        let remotePdf = null;
+        if (this.pdfStorage) {
+          remotePdf = await this.pdfStorage.uploadPdf({
+            fileName: pdfResult.fileName,
+            buffer: pdfResult.buffer,
+            contractNumber: activeContract.contract_number,
+            flowToken: validated.flowToken,
+            customerPhone,
+            workType: validated.workType,
+            contractType: validated.contractType,
+            measurementType: validated.measurementType,
+            rate: validated.rate,
+            ownerName: validated.ownerDetails?.name || null,
+            contractorName: validated.contractorDetails?.name || null,
+          });
+        }
+
         await this.db.updateContractPdf(activeContract.id, {
           ...pdfResult,
+          remotePdf,
           contractNumber: activeContract.contract_number,
           flowToken: validated.flowToken,
           customerPhone,

@@ -57,6 +57,10 @@ function normalizeContractDoc(doc) {
     raw_response_json: doc.rawFlowSubmission ? JSON.stringify(doc.rawFlowSubmission) : null,
     submission_stage: doc.submissionStage || 'FINAL',
     pdf_path: doc.pdf?.localPath || null,
+    pdf_storage: doc.pdf?.storage || null,
+    pdf_bucket: doc.pdf?.bucket || null,
+    pdf_key: doc.pdf?.key || null,
+    pdf_public_url: doc.pdf?.publicUrl || null,
     pdf_file_id: doc.pdf?.fileId ? toIdString(doc.pdf.fileId) : null,
     pdf_file_name: doc.pdf?.fileName || null,
     pdf_size_bytes: doc.pdf?.sizeBytes ?? null,
@@ -191,6 +195,10 @@ export class MongoDatabase {
       contracts.createIndex(
         { flowToken: 1 },
         { partialFilterExpression: { flowToken: { $type: 'string' } } },
+      ),
+      contracts.createIndex(
+        { 'pdf.key': 1 },
+        { partialFilterExpression: { 'pdf.key': { $type: 'string' } } },
       ),
       contracts.createIndex({ deliveryStatus: 1, updatedAt: -1 }),
     ]);
@@ -621,7 +629,12 @@ export class MongoDatabase {
     }
 
     let pdfRecord = existing?.pdf || null;
-    if (!pdfRecord?.fileId && buffer) {
+    if (typeof pdfInput === 'object' && pdfInput?.remotePdf) {
+      pdfRecord = {
+        ...pdfInput.remotePdf,
+        localPath: filePath,
+      };
+    } else if (!pdfRecord?.fileId && !pdfRecord?.key && buffer) {
       const sha256 = crypto.createHash('sha256').update(buffer).digest('hex');
       const metadata = {
         contentType: 'application/pdf',
