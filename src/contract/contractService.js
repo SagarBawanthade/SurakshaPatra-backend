@@ -64,7 +64,13 @@ export class ContractService {
     this.logger = logger;
   }
 
-  async processFlowSubmission({ webhookEventId, customerPhone, responseJson }) {
+  async processFlowSubmission({
+    webhookEventId,
+    customerPhone,
+    contactWaId = null,
+    customerProfileName = null,
+    responseJson,
+  }) {
     const validated = validateFlowSubmission(responseJson);
     const idempotencyKey = validated.flowToken
       ? `flow:${validated.flowToken}`
@@ -72,12 +78,14 @@ export class ContractService {
 
     const contractNumber = generateContractNumber();
 
-    const { created, contract } = this.db.createContractIfAbsent({
+    const { created, contract } = await this.db.createContractIfAbsent({
       contractNumber,
       idempotencyKey,
       webhookEventId,
       flowToken: validated.flowToken,
       customerPhone,
+      customerProfileName,
+      contactWaId,
       workType: validated.workType,
       contractType: validated.contractType,
       measurementType: validated.measurementType,
@@ -86,6 +94,8 @@ export class ContractService {
       ownerDetails: validated.ownerDetails,
       contractorDetails: validated.contractorDetails,
       projectDetails: validated.projectDetails,
+      subcategoryDetails: validated.subcategoryDetails,
+      categoryDetails: validated.categoryDetails,
       rawResponseJson: validated.rawPayload,
       submissionStage: validated.submissionStage,
     });
@@ -106,7 +116,18 @@ export class ContractService {
 
     try {
       let pdfResult;
-      if (activeContract.pdf_path && fs.existsSync(activeContract.pdf_path)) {
+      const existingBuffer = await this.db.getContractPdfBuffer?.(activeContract);
+      if (existingBuffer) {
+        pdfResult = {
+          filePath: activeContract.pdf_path,
+          fileName:
+            activeContract.pdf_file_name ||
+            (activeContract.pdf_path
+              ? path.basename(activeContract.pdf_path)
+              : `${activeContract.contract_number}.pdf`),
+          buffer: existingBuffer,
+        };
+      } else if (activeContract.pdf_path && fs.existsSync(activeContract.pdf_path)) {
         pdfResult = {
           filePath: activeContract.pdf_path,
           fileName: path.basename(activeContract.pdf_path),
@@ -129,7 +150,19 @@ export class ContractService {
           subcategoryDetails: validated.subcategoryDetails,
           categoryDetails: validated.categoryDetails,
         });
-        this.db.updateContractPdf(activeContract.id, pdfResult.filePath);
+        await this.db.updateContractPdf(activeContract.id, {
+          ...pdfResult,
+          contractNumber: activeContract.contract_number,
+          flowToken: validated.flowToken,
+          customerPhone,
+          customerProfileName,
+          workType: validated.workType,
+          contractType: validated.contractType,
+          measurementType: validated.measurementType,
+          rate: validated.rate,
+          ownerDetails: validated.ownerDetails,
+          contractorDetails: validated.contractorDetails,
+        });
       }
 
       let mediaId = activeContract.whatsapp_media_id;
@@ -141,26 +174,27 @@ export class ContractService {
           mimeType: 'application/pdf',
         });
         mediaId = uploadResponse.id;
-        this.db.updateContractMediaUploaded(activeContract.id, mediaId);
+        await this.db.updateContractMediaUploaded(activeContract.id, mediaId);
       }
 
-      await this.whatsappClient.sendDocumentMessage({
+      const sendResult = await this.whatsappClient.sendDocumentMessage({
         to: customerPhone,
         mediaId,
         filename: pdfResult.fileName,
         caption: buildDocumentCaption(activeContract.contract_number, validated),
       });
 
-      this.db.markContractSent(activeContract.id);
+      const documentMessageId = sendResult?.messages?.[0]?.id || null;
+      await this.db.markContractSent(activeContract.id, documentMessageId);
 
-      const updatedContract = this.db.getContractByNumber(activeContract.contract_number);
+      const updatedContract = await this.db.getContractByNumber(activeContract.contract_number);
       return {
         contract: updatedContract,
         duplicate: !created,
         skipped: false,
       };
     } catch (error) {
-      this.db.markContractFailed(activeContract.id, error.message);
+      await this.db.markContractFailed(activeContract.id, error.message);
       throw error;
     }
   }

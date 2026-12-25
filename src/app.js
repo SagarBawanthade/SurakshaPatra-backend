@@ -4,7 +4,7 @@ import { createLogger } from './utils/logger.js';
 import { createRawJsonParser } from './middleware/rawBody.js';
 import { createSignatureMiddleware } from './middleware/signatureVerification.js';
 import { notFoundHandler, createErrorHandler } from './middleware/errorHandler.js';
-import { ContractDatabase } from './db/database.js';
+import { createDatabase, resolveDatabaseProvider } from './db/index.js';
 import { WhatsAppClient } from './whatsapp/client.js';
 import { PdfGenerator } from './pdf/pdfGenerator.js';
 import { ContractService } from './contract/contractService.js';
@@ -15,7 +15,8 @@ import { createWebhookRouter } from './webhook/webhookRoutes.js';
 export function createApp(dependencies = {}) {
   const config = dependencies.config || loadConfig();
   const logger = dependencies.logger || createLogger(config.logging.level);
-  const db = dependencies.db || new ContractDatabase(config.storage.dbPath);
+  const db = dependencies.db || createDatabase({ config, logger });
+  const dbProvider = dependencies.db ? 'custom' : resolveDatabaseProvider(config);
   const pdfGenerator =
     dependencies.pdfGenerator ||
     new PdfGenerator({
@@ -54,7 +55,11 @@ export function createApp(dependencies = {}) {
   app.use(createRawJsonParser());
 
   app.get('/health', (_req, res) => {
-    res.status(200).json({ status: 'ok', service: 'surakshapatra-whatsapp-backend' });
+    res.status(200).json({
+      status: 'ok',
+      service: 'surakshapatra-whatsapp-backend',
+      database: dbProvider,
+    });
   });
 
   const signatureMiddleware = createSignatureMiddleware({ config, logger });
@@ -87,7 +92,7 @@ export function createApp(dependencies = {}) {
   app.locals.shutdown = async () => {
     await app.locals.flushWebhookTasks();
     await pdfGenerator.close();
-    db.close();
+    await db.close();
   };
 
   return app;

@@ -4,7 +4,7 @@ import { loadConfig, validateConfig } from './config/index.js';
 import { createLogger } from './utils/logger.js';
 import { createApp } from './app.js';
 
-export function startServer() {
+export async function startServer() {
   const config = loadConfig();
   const logger = createLogger(config.logging.level);
 
@@ -17,11 +17,16 @@ export function startServer() {
 
   const app = createApp({ config, logger });
 
+  if (typeof app.locals.db?.init === 'function') {
+    await app.locals.db.init();
+  }
+
   const server = app.listen(config.server.port, () => {
     logger.info('Suraksha Patra WhatsApp backend listening', {
       port: config.server.port,
       env: config.env,
       flowName: config.flow.id || config.flow.name,
+      database: config.database?.provider || 'auto',
     });
   });
 
@@ -53,5 +58,15 @@ const isMainModule =
   process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
 if (isMainModule) {
-  startServer();
+  startServer().catch((err) => {
+    console.error(
+      JSON.stringify({
+        timestamp: new Date().toISOString(),
+        level: 'error',
+        message: 'Failed to start Suraksha Patra WhatsApp backend',
+        error: err?.message || String(err),
+      }),
+    );
+    process.exit(1);
+  });
 }

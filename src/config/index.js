@@ -51,6 +51,13 @@ export function loadConfig(overrides = {}) {
       dbPath: path.resolve(env.SQLITE_DB_PATH || './data/surakshapatra.db'),
       pdfOutputDir: path.resolve(env.PDF_OUTPUT_DIR || './generated/contracts'),
     },
+    database: {
+      provider: (env.DB_PROVIDER || 'auto').trim().toLowerCase(),
+      mongodbUri: (env.MONGODB_URI || '').trim(),
+      mongodbDbName: (env.MONGODB_DB_NAME || 'surakshapatra').trim(),
+      mongodbPdfBucket: (env.MONGODB_PDF_BUCKET || 'contract_pdfs').trim(),
+      mongodbConnectTimeoutMs: parseIntOrDefault(env.MONGODB_CONNECT_TIMEOUT_MS, 10000),
+    },
     pdf: {
       firstPageTopMargin: parseCssLengthOrDefault(env.PDF_FIRST_PAGE_TOP_MARGIN, '90mm'),
     },
@@ -64,6 +71,7 @@ export function loadConfig(overrides = {}) {
     whatsapp: { ...base.whatsapp, ...(overrides.whatsapp || {}) },
     flow: { ...base.flow, ...(overrides.flow || {}) },
     storage: { ...base.storage, ...(overrides.storage || {}) },
+    database: { ...base.database, ...(overrides.database || {}) },
     pdf: { ...base.pdf, ...(overrides.pdf || {}) },
   };
 }
@@ -78,6 +86,9 @@ export function validateConfig(config) {
   }
   if (!config.flow.id && !config.flow.name) {
     missing.push('WHATSAPP_FLOW_NAME or WHATSAPP_FLOW_ID');
+  }
+  if (config.database?.provider === 'mongodb' && !config.database?.mongodbUri) {
+    missing.push('MONGODB_URI');
   }
   return missing;
 }

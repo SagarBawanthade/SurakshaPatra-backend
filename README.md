@@ -30,6 +30,8 @@ Local Node.js + Express backend for **Suraksha Patra**, integrating with the Wha
 │   │   ├── contractValidator.js          # Civil Lumpsum / Per Unit & floor-wise rate validation
 │   │   └── contractService.js            # Idempotent contract orchestration (PDF -> media upload -> document send)
 │   ├── db/
+│   │   ├── index.js                      # Database provider factory (MongoDB Atlas or SQLite)
+│   │   ├── mongoDatabase.js              # MongoDB Atlas persistence + GridFS PDF binary storage
 │   │   └── database.js                   # SQLite schema and atomic idempotency queries
 │   ├── pdf/
 │   │   ├── pdfGenerator.js               # Handlebars HTML rendering + Puppeteer A4 PDF generation
@@ -63,6 +65,17 @@ Local Node.js + Express backend for **Suraksha Patra**, integrating with the Wha
    ```bash
    npm start
    ```
+
+## MongoDB Atlas Storage
+
+Set `MONGODB_URI` in `.env` (with `DB_PROVIDER=auto` or `DB_PROVIDER=mongodb`) to store the entire workflow and generated PDFs in MongoDB Atlas:
+
+- **`webhook_events`**: Raw incoming Meta webhook events and atomic idempotency claims.
+- **`workflow_sessions`**: Complete customer workflow lifecycle (trigger message, Flow launch, WhatsApp delivery/read status updates, full raw Flow submission payload, validation outcomes, and linked contract/PDF).
+- **`contracts`**: Structured contract metadata (`ownerDetails`, `contractorDetails`, `projectDetails`, `subcategoryDetails`, `categoryDetails`, `rawFlowSubmission`, delivery status, and GridFS file reference).
+- **`contract_pdfs` (GridFS)**: Generated contract PDF binary files stored in `contract_pdfs.files` and `contract_pdfs.chunks`.
+
+When `MONGODB_URI` is unset and `DB_PROVIDER=auto`, the server falls back to local SQLite (`SQLITE_DB_PATH`).
 
 ## Active Civil Contract Flow & Stamp Paper PDF Layout
 

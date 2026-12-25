@@ -16,6 +16,8 @@ const SENSITIVE_KEYS = new Set([
   'verify_token',
   'password',
   'secret',
+  'mongodburi',
+  'mongodb_uri',
 ]);
 
 export function redact(value, depth = 0) {

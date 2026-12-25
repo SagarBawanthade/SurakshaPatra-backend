@@ -60,11 +60,32 @@ export function extractSenderDetails(message, contacts = []) {
   const matchingContact =
     contacts.find((c) => normalizePhone(c?.wa_id) === rawFrom) || contacts[0] || null;
   const contactWaId = normalizePhone(matchingContact?.wa_id);
+  const contactProfileName = matchingContact?.profile?.name
+    ? String(matchingContact.profile.name).trim()
+    : null;
 
   return {
     senderPhone: rawFrom || contactWaId,
     contactWaId: contactWaId || null,
+    contactProfileName: contactProfileName || null,
   };
+}
+
+function tryExtractFlowToken(responseJson) {
+  try {
+    const parsed =
+      typeof responseJson === 'string' ? JSON.parse(responseJson) : responseJson;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return { parsedResponse: null, flowToken: null };
+    }
+    const token = parsed.flow_token || parsed.flowToken || null;
+    return {
+      parsedResponse: parsed,
+      flowToken: token ? String(token).trim() : null,
+    };
+  } catch {
+    return { parsedResponse: null, flowToken: null };
+  }
 }
 
 export class ConversationHandler {
@@ -118,6 +139,25 @@ export class ConversationHandler {
               errorTitle: s.errors?.[0]?.title || null,
             })),
           });
+
+          for (const s of value.statuses) {
+            try {
+              await this.db.recordMessageStatusUpdate?.({
+                messageId: s.id,
+                status: s.status,
+                recipientId: s.recipient_id || null,
+                timestamp: s.timestamp || null,
+                errorCode: s.errors?.[0]?.code || null,
+                errorTitle: s.errors?.[0]?.title || null,
+                rawStatus: s,
+              });
+            } catch (statusErr) {
+              this.logger?.warn('Failed to persist WhatsApp status update', {
+                messageId: s.id,
+                err: statusErr,
+              });
+            }
+          }
         }
 
         const contacts = Array.isArray(value.contacts) ? value.contacts : [];
@@ -138,7 +178,10 @@ export class ConversationHandler {
   }
 
   async handleSingleMessage(entryId, message, context = {}) {
-    const { senderPhone, contactWaId } = extractSenderDetails(message, context.contacts);
+    const { senderPhone, contactWaId, contactProfileName } = extractSenderDetails(
+      message,
+      context.contacts,
+    );
     if (!senderPhone) {
       this.logger?.warn('Skipping message without sender phone', { entryId });
       return 'ignored';
@@ -146,6 +189,7 @@ export class ConversationHandler {
 
     const eventId = message.id || `${entryId || 'entry'}:${senderPhone}:${message.timestamp || Date.now()}`;
     const eventType = this.classifyMessageType(message);
+    const phoneNumberId = context.metadata?.phone_number_id || null;
 
     if (isSampleWebhookMessage(message)) {
       this.logger?.info(
@@ -155,7 +199,7 @@ export class ConversationHandler {
           senderPhone,
           eventType,
           isSampleEvent: true,
-          metadataPhoneNumberId: context.metadata?.phone_number_id || null,
+          metadataPhoneNumberId: phoneNumberId,
         },
       );
       return 'ignored';
@@ -165,20 +209,25 @@ export class ConversationHandler {
       eventId,
       senderPhone,
       contactWaId,
+      contactProfileName,
       eventType,
       isSampleEvent: false,
-      metadataPhoneNumberId: context.metadata?.phone_number_id || null,
+      metadataPhoneNumberId: phoneNumberId,
     });
 
-    const claimed = this.db.tryClaimWebhookEvent({
+    const claimed = await this.db.tryClaimWebhookEvent({
       eventId,
       senderPhone,
+      contactWaId,
+      contactProfileName,
+      phoneNumberId,
       eventType,
       payloadJson: JSON.stringify(message),
+      rawPayload: message,
     });
 
     if (!claimed) {
-      const existing = this.db.getWebhookEvent(eventId);
+      const existing = await this.db.getWebhookEvent(eventId);
       this.logger?.info('Duplicate webhook event ignored', {
         eventId,
         senderPhone,
@@ -189,14 +238,36 @@ export class ConversationHandler {
       return 'duplicate';
     }
 
+    let extractedFlowToken = null;
     try {
       if (eventType === 'text') {
-        await this.handleTextMessage(senderPhone, message.text?.body || '');
+        await this.handleTextMessage(senderPhone, message.text?.body || '', {
+          eventId,
+          contactWaId,
+          customerProfileName: contactProfileName,
+          phoneNumberId,
+        });
       } else if (eventType === 'nfm_reply') {
         const responseJson = message.interactive?.nfm_reply?.response_json;
+        const { parsedResponse, flowToken } = tryExtractFlowToken(responseJson);
+        extractedFlowToken = flowToken;
+
+        await this.db.recordFlowSubmission?.({
+          flowToken,
+          webhookEventId: eventId,
+          customerPhone: senderPhone,
+          contactWaId,
+          customerProfileName: contactProfileName,
+          phoneNumberId,
+          rawFlowResponse: responseJson,
+          parsedResponse,
+        });
+
         await this.contractService.processFlowSubmission({
           webhookEventId: eventId,
           customerPhone: senderPhone,
+          contactWaId,
+          customerProfileName: contactProfileName,
           responseJson,
         });
       } else {
@@ -207,10 +278,10 @@ export class ConversationHandler {
         });
       }
 
-      this.db.markWebhookEventProcessed(eventId);
+      await this.db.markWebhookEventProcessed(eventId);
       return 'processed';
     } catch (error) {
-      this.db.markWebhookEventFailed(eventId, error.message);
+      await this.db.markWebhookEventFailed(eventId, error.message);
       this.logger?.error('Failed to process incoming WhatsApp message', {
         eventId,
         senderPhone,
@@ -219,6 +290,14 @@ export class ConversationHandler {
       });
 
       if (error instanceof ValidationError) {
+        if (eventType === 'nfm_reply') {
+          await this.db.markWorkflowValidationFailed?.({
+            flowToken: extractedFlowToken,
+            webhookEventId: eventId,
+            errorMessage: error.message,
+            validationErrors: error.details?.errors || null,
+          });
+        }
         await this.safelyNotifyValidationFailure(senderPhone, error.message);
       } else if (eventType === 'nfm_reply') {
         await this.safelyNotifyProcessingFailure(senderPhone);
@@ -236,9 +315,9 @@ export class ConversationHandler {
     return message?.type || 'unknown';
   }
 
-  async handleTextMessage(senderPhone, rawBody) {
+  async handleTextMessage(senderPhone, rawBody, meta = {}) {
     if (isContractTriggerMessage(rawBody)) {
-      await this.whatsappClient.sendTextMessage({
+      const welcomeRes = await this.whatsappClient.sendTextMessage({
         to: senderPhone,
         body: [
           '🏗️ सुरक्षापत्र (SurakshaPatra) मध्ये आपले स्वागत आहे!',
@@ -252,7 +331,7 @@ export class ConversationHandler {
       });
 
       const flowToken = `sp_${senderPhone}_${crypto.randomUUID()}`;
-      await this.whatsappClient.sendFlowMessage({
+      const flowRes = await this.whatsappClient.sendFlowMessage({
         to: senderPhone,
         headerText: 'सुरक्षापत्र – बांधकाम करारनामा',
         bodyText: [
@@ -263,10 +342,26 @@ export class ConversationHandler {
         footerText: 'SurakshaPatra • स्टॅम्प पेपरवर छापण्यासाठी योग्य करारनामे',
         flowToken,
       });
+
+      await this.db.recordFlowLaunch?.({
+        flowToken,
+        customerPhone: senderPhone,
+        contactWaId: meta.contactWaId || null,
+        customerProfileName: meta.customerProfileName || null,
+        phoneNumberId: meta.phoneNumberId || null,
+        triggerWebhookEventId: meta.eventId || null,
+        triggerMessageText: rawBody,
+        welcomeMessageId: welcomeRes?.messages?.[0]?.id || null,
+        flowMessageId: flowRes?.messages?.[0]?.id || null,
+        flowId: this.config?.flow?.id || null,
+        flowName: this.config?.flow?.name || null,
+        flowMode: this.config?.flow?.mode || null,
+        initialScreen: this.config?.flow?.initialScreen || null,
+      });
       return;
     }
 
-    await this.whatsappClient.sendTextMessage({
+    const replyRes = await this.whatsappClient.sendTextMessage({
       to: senderPhone,
       body: [
         '🏗️ सुरक्षापत्र (SurakshaPatra) मध्ये आपले स्वागत आहे!',
@@ -275,6 +370,16 @@ export class ConversationHandler {
         '',
         '🤝 करार करा सोपा, काम करा निर्धास्त!',
       ].join('\n'),
+    });
+
+    await this.db.recordNonTriggerMessage?.({
+      webhookEventId: meta.eventId || null,
+      customerPhone: senderPhone,
+      contactWaId: meta.contactWaId || null,
+      customerProfileName: meta.customerProfileName || null,
+      phoneNumberId: meta.phoneNumberId || null,
+      messageText: rawBody,
+      replyMessageId: replyRes?.messages?.[0]?.id || null,
     });
   }
 
