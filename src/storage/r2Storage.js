@@ -66,10 +66,16 @@ export class R2PdfStorage {
     this.endpoint = resolvedEndpoint;
     this.bucket = bucket;
     this.keyPrefix = String(keyPrefix || '').replace(/^\/+|\/+$/g, '');
-    this.publicBaseUrl = String(publicBaseUrl || '').replace(/\/+$/g, '');
+    const rawPublic = String(publicBaseUrl || '').trim().replace(/\/+$/g, '');
+    this.publicBaseUrl =
+      rawPublic && !/^https?:\/\//i.test(rawPublic) ? `https://${rawPublic}` : rawPublic;
     this.signedUrlTtlSeconds = signedUrlTtlSeconds;
     this.logger = logger;
     this.presigner = presigner || getSignedUrl;
+
+    if (!this.publicBaseUrl) {
+      this.logger?.warn('R2_PUBLIC_BASE_URL is not configured; PDF public URL will be null');
+    }
 
     this.s3 =
       s3Client ||
@@ -143,17 +149,19 @@ export class R2PdfStorage {
       }),
     );
 
+    const objectUrl = this.publicBaseUrl ? `${this.publicBaseUrl}/${key}` : null;
+
     const record = {
       storage: 'r2',
       bucket: this.bucket,
       key,
-      endpoint: this.endpoint,
+      url: objectUrl,
+      publicUrl: objectUrl,
       fileName: safeName,
       contentType: 'application/pdf',
       sizeBytes: buffer.length,
       sha256,
       etag: result?.ETag || null,
-      publicUrl: this.publicBaseUrl ? `${this.publicBaseUrl}/${key}` : null,
       generatedAt,
     };
 
@@ -161,6 +169,7 @@ export class R2PdfStorage {
       contractNumber,
       bucket: this.bucket,
       key,
+      url: objectUrl,
       bytes: buffer.length,
     });
 

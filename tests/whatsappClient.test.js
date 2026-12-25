@@ -5,24 +5,27 @@ import { loadConfig } from '../src/config/index.js';
 import { WhatsAppApiError } from '../src/utils/errors.js';
 
 function makeTestConfig() {
-  return loadConfig({
-    whatsapp: {
-      apiVersion: 'v21.0',
-      phoneNumberId: '1234567890',
-      accessToken: 'test-token',
-      verifyToken: 'verify-me',
-      appSecret: 'app-secret',
-      maxRetries: 2,
-      retryBaseMs: 5,
+  return loadConfig(
+    {
+      whatsapp: {
+        apiVersion: 'v21.0',
+        phoneNumberId: '1234567890',
+        accessToken: 'test-token',
+        verifyToken: 'verify-me',
+        appSecret: 'app-secret',
+        maxRetries: 2,
+        retryBaseMs: 5,
+      },
+      flow: {
+        name: 'SurakshaPatra',
+        id: '',
+        cta: 'Create Contract',
+        mode: 'published',
+        initialScreen: 'WORK_TYPE_SELECTION',
+      },
     },
-    flow: {
-      name: 'SurakshaPatra',
-      id: '',
-      cta: 'Create Contract',
-      mode: 'published',
-      initialScreen: 'WORK_TYPE_SELECTION',
-    },
-  });
+    {},
+  );
 }
 
 describe('WhatsAppClient', () => {

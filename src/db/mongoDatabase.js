@@ -60,7 +60,8 @@ function normalizeContractDoc(doc) {
     pdf_storage: doc.pdf?.storage || null,
     pdf_bucket: doc.pdf?.bucket || null,
     pdf_key: doc.pdf?.key || null,
-    pdf_public_url: doc.pdf?.publicUrl || null,
+    pdf_url: doc.pdf?.url || doc.pdf?.publicUrl || doc.pdfUrl || null,
+    pdf_public_url: doc.pdf?.publicUrl || doc.pdf?.url || doc.pdfUrl || null,
     pdf_file_id: doc.pdf?.fileId ? toIdString(doc.pdf.fileId) : null,
     pdf_file_name: doc.pdf?.fileName || null,
     pdf_size_bytes: doc.pdf?.sizeBytes ?? null,
@@ -556,6 +557,7 @@ export class MongoDatabase {
       rawFlowSubmission,
       submissionStage,
       pdf: null,
+      pdfUrl: null,
       whatsappMediaId: null,
       whatsappDocumentMessageId: null,
       deliveryStatus: 'pending',
@@ -681,11 +683,14 @@ export class MongoDatabase {
       };
     }
 
+    const pdfUrl = pdfRecord?.url || pdfRecord?.publicUrl || null;
+
     await contracts.updateOne(
       { _id: resolvedId },
       {
         $set: {
           pdf: pdfRecord,
+          pdfUrl,
           deliveryStatus: 'pdf_generated',
           updatedAt: now,
         },
@@ -700,6 +705,7 @@ export class MongoDatabase {
             stage: 'pdf_generated',
             'contract.deliveryStatus': 'pdf_generated',
             'contract.pdf': pdfRecord,
+            'contract.pdfUrl': pdfUrl,
             updatedAt: now,
           },
         },

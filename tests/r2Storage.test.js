@@ -179,33 +179,50 @@ function createMinimalFakeMongo() {
 
 describe('Cloudflare R2 PDF storage integration', () => {
   it('resolves PDF storage provider cleanly, validates R2 config, and redacts R2 secrets', () => {
-    const r2Cfg = loadConfig({
-      database: { provider: 'auto', mongodbUri: 'mongodb+srv://u:p@c.mongodb.net/' },
-      storage: {
-        pdfStorageProvider: 'auto',
-        r2: {
-          accountId: 'acc123',
-          bucket: 'surakshapatra-contracts',
-          accessKeyId: 'r2_key',
-          secretAccessKey: 'r2_secret',
+    const r2Cfg = loadConfig(
+      {
+        database: { provider: 'auto', mongodbUri: 'mongodb+srv://u:p@c.mongodb.net/' },
+        storage: {
+          pdfStorageProvider: 'auto',
+          r2: {
+            accountId: 'acc123',
+            bucket: 'surakshapatra-contracts',
+            accessKeyId: 'r2_key',
+            secretAccessKey: 'r2_secret',
+          },
         },
       },
-    });
+      {},
+    );
     assert.equal(resolvePdfStorageProvider(r2Cfg), 'r2');
     const storage = createPdfStorage({ config: r2Cfg });
     assert.ok(storage instanceof R2PdfStorage);
     assert.equal(storage.endpoint, 'https://acc123.r2.cloudflarestorage.com');
 
-    const gridfsCfg = loadConfig({
-      database: { provider: 'auto', mongodbUri: 'mongodb+srv://u:p@c.mongodb.net/' },
-      storage: { pdfStorageProvider: 'auto' },
-    });
+    const gridfsCfg = loadConfig(
+      {
+        database: { provider: 'auto', mongodbUri: 'mongodb+srv://u:p@c.mongodb.net/' },
+        storage: { pdfStorageProvider: 'auto' },
+      },
+      {},
+    );
     assert.equal(resolvePdfStorageProvider(gridfsCfg), 'gridfs');
 
-    const missingR2Cfg = loadConfig({
-      whatsapp: { verifyToken: 't', accessToken: 'a', phoneNumberId: '1', appSecret: 's' },
-      storage: { pdfStorageProvider: 'r2' },
-    });
+    const aliasCfg = loadConfig(
+      {},
+      {
+        R2_PUBLIC_URL: 'pub-alias123.r2.dev/',
+      },
+    );
+    assert.equal(aliasCfg.storage.r2.publicBaseUrl, 'https://pub-alias123.r2.dev');
+
+    const missingR2Cfg = loadConfig(
+      {
+        whatsapp: { verifyToken: 't', accessToken: 'a', phoneNumberId: '1', appSecret: 's' },
+        storage: { pdfStorageProvider: 'r2' },
+      },
+      {},
+    );
     const missing = validateConfig(missingR2Cfg);
     assert.ok(missing.includes('R2_ACCOUNT_ID or R2_ENDPOINT'));
     assert.ok(missing.includes('R2_BUCKET'));
@@ -245,7 +262,9 @@ describe('Cloudflare R2 PDF storage integration', () => {
 
     assert.equal(uploaded.storage, 'r2');
     assert.equal(uploaded.bucket, 'surakshapatra-pdfs');
+    assert.equal(uploaded.endpoint, undefined);
     assert.equal(uploaded.key, 'contracts/2026/12/SurakshaPatra_Civil_LumpSum_SP-20261225-001.pdf');
+    assert.equal(uploaded.url, 'https://cdn.surakshapatra.in/contracts/2026/12/SurakshaPatra_Civil_LumpSum_SP-20261225-001.pdf');
     assert.equal(uploaded.publicUrl, 'https://cdn.surakshapatra.in/contracts/2026/12/SurakshaPatra_Civil_LumpSum_SP-20261225-001.pdf');
     assert.equal(uploaded.etag, '"mock-etag-123"');
     assert.equal(objects.size, 1);
@@ -272,6 +291,7 @@ describe('Cloudflare R2 PDF storage integration', () => {
       bucket: 'surakshapatra-prod',
       accessKeyId: 'ak',
       secretAccessKey: 'sk',
+      publicBaseUrl: 'pub-prod123.r2.dev/',
       s3Client,
       presigner,
     });
@@ -316,10 +336,13 @@ describe('Cloudflare R2 PDF storage integration', () => {
     };
 
     const app = createApp({
-      config: loadConfig({
-        logging: { level: 'silent' },
-        whatsapp: { verifyToken: 'v', appSecret, accessToken: 'a', phoneNumberId: '1580546558466606' },
-      }),
+      config: loadConfig(
+        {
+          logging: { level: 'silent' },
+          whatsapp: { verifyToken: 'v', appSecret, accessToken: 'a', phoneNumberId: '1580546558466606' },
+        },
+        {},
+      ),
       logger: createLogger('silent'),
       db: mongoDb,
       pdfStorage: r2,
@@ -414,7 +437,18 @@ describe('Cloudflare R2 PDF storage integration', () => {
       assert.equal(finalContract.deliveryStatus, 'sent');
       assert.equal(finalContract.pdf.storage, 'r2');
       assert.equal(finalContract.pdf.bucket, 'surakshapatra-prod');
+      assert.equal(finalContract.pdf.endpoint, undefined);
       assert.match(finalContract.pdf.key, /^contracts\/\d{4}\/\d{2}\/SurakshaPatra_Plumbing_SP-/);
+      const expectedUrl = `https://pub-prod123.r2.dev/${finalContract.pdf.key}`;
+      assert.equal(finalContract.pdf.url, expectedUrl);
+      assert.equal(finalContract.pdf.publicUrl, expectedUrl);
+      assert.equal(finalContract.pdfUrl, expectedUrl);
+      assert.equal(finalContract.pdf_url, expectedUrl);
+
+      const session = await mongoDb.getWorkflowSessionByFlowToken('sp_919511733122_r2_flow_1');
+      assert.equal(session.contract.pdfUrl, expectedUrl);
+      assert.equal(session.contract.pdf.url, expectedUrl);
+      assert.equal(session.contract.pdf.endpoint, undefined);
     } finally {
       await app.locals.shutdown();
       fs.rmSync(tempDir, { recursive: true, force: true });

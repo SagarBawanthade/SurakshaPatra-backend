@@ -75,8 +75,8 @@ Set `MONGODB_URI` in `.env` (with `DB_PROVIDER=auto` or `DB_PROVIDER=mongodb`) t
 
 - **`webhook_events`** (MongoDB Atlas): Raw incoming Meta webhook events and atomic idempotency claims.
 - **`workflow_sessions`** (MongoDB Atlas): Complete customer workflow lifecycle (trigger message, Flow launch, WhatsApp delivery/read status updates, full raw Flow submission payload, validation outcomes, and linked contract/PDF).
-- **`contracts`** (MongoDB Atlas): Structured contract metadata (`ownerDetails`, `contractorDetails`, `projectDetails`, `subcategoryDetails`, `categoryDetails`, `rawFlowSubmission`, delivery status, and Cloudflare R2 `pdf` reference).
-- **Cloudflare R2 (`R2_BUCKET`)**: Stores the generated PDF files under `<R2_KEY_PREFIX>/<YYYY>/<MM>/<filename>.pdf` (so MongoDB Atlas stays lightweight without storing PDF binary chunks).
+- **`contracts`** (MongoDB Atlas): Structured contract metadata (`ownerDetails`, `contractorDetails`, `projectDetails`, `subcategoryDetails`, `categoryDetails`, `rawFlowSubmission`, delivery status, `pdfUrl`, and Cloudflare R2 `pdf` reference).
+- **Cloudflare R2 (`R2_BUCKET`)**: Stores the generated PDF files under `<R2_KEY_PREFIX>/<YYYY>/<MM>/<filename>.pdf` and saves `<R2_PUBLIC_BASE_URL>/<key>` directly in MongoDB (`pdfUrl` & `pdf.url`) without storing S3 API endpoints or GridFS binary chunks.
 
 When R2 credentials are unset, PDFs fall back to MongoDB GridFS (`contract_pdfs`) if `MONGODB_URI` is configured, or local disk (`./generated/contracts`) with SQLite (`SQLITE_DB_PATH`).
 

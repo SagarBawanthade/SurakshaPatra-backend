@@ -18,8 +18,13 @@ function parseCssLengthOrDefault(value, defaultValue) {
   return /^\d+(\.\d+)?(mm|cm|in|px|pt)$/.test(cleaned) ? cleaned : defaultValue;
 }
 
-export function loadConfig(overrides = {}) {
-  const env = process.env;
+function normalizePublicBaseUrl(rawUrl) {
+  const cleaned = String(rawUrl || '').trim().replace(/\/+$/g, '');
+  if (!cleaned) return '';
+  return /^https?:\/\//i.test(cleaned) ? cleaned : `https://${cleaned}`;
+}
+
+export function loadConfig(overrides = {}, env = process.env) {
 
   const base = {
     env: env.NODE_ENV || 'development',
@@ -58,7 +63,9 @@ export function loadConfig(overrides = {}) {
         accessKeyId: (env.R2_ACCESS_KEY_ID || '').trim(),
         secretAccessKey: (env.R2_SECRET_ACCESS_KEY || '').trim(),
         keyPrefix: (env.R2_KEY_PREFIX || 'contracts').trim().replace(/^\/+|\/+$/g, ''),
-        publicBaseUrl: (env.R2_PUBLIC_BASE_URL || '').trim().replace(/\/+$/g, ''),
+        publicBaseUrl: normalizePublicBaseUrl(
+          env.R2_PUBLIC_BASE_URL || env.R2_PUBLIC_URL || env.R2_PUBLIC_DEV_URL,
+        ),
         signedUrlTtlSeconds: parseIntOrDefault(env.R2_SIGNED_URL_TTL_SECONDS, 900),
       },
     },

@@ -252,28 +252,34 @@ function createFakeMongoClient() {
 
 describe('MongoDatabase & Atlas persistence', () => {
   it('selects mongodb vs sqlite cleanly via resolveDatabaseProvider and validates MONGODB_URI', () => {
-    const sqliteCfg = loadConfig({ database: { provider: 'auto', mongodbUri: '' } });
+    const sqliteCfg = loadConfig({ database: { provider: 'auto', mongodbUri: '' } }, {});
     assert.equal(resolveDatabaseProvider(sqliteCfg), 'sqlite');
 
-    const mongoAutoCfg = loadConfig({
-      database: {
-        provider: 'auto',
-        mongodbUri: 'mongodb+srv://user:pass@cluster0.example.mongodb.net/?retryWrites=true',
+    const mongoAutoCfg = loadConfig(
+      {
+        database: {
+          provider: 'auto',
+          mongodbUri: 'mongodb+srv://user:pass@cluster0.example.mongodb.net/?retryWrites=true',
+        },
       },
-    });
+      {},
+    );
     assert.equal(resolveDatabaseProvider(mongoAutoCfg), 'mongodb');
     const createdMongo = createDatabase({ config: mongoAutoCfg });
     assert.ok(createdMongo instanceof MongoDatabase);
 
-    const missingUriCfg = loadConfig({
-      whatsapp: {
-        verifyToken: 'tok',
-        accessToken: 'acc',
-        phoneNumberId: '123',
-        appSecret: 'sec',
+    const missingUriCfg = loadConfig(
+      {
+        whatsapp: {
+          verifyToken: 'tok',
+          accessToken: 'acc',
+          phoneNumberId: '123',
+          appSecret: 'sec',
+        },
+        database: { provider: 'mongodb', mongodbUri: '' },
       },
-      database: { provider: 'mongodb', mongodbUri: '' },
-    });
+      {},
+    );
     assert.ok(validateConfig(missingUriCfg).includes('MONGODB_URI'));
 
     const redacted = redact({
@@ -330,28 +336,33 @@ describe('MongoDatabase & Atlas persistence', () => {
       async close() {},
     };
 
-    const config = loadConfig({
-      logging: { level: 'silent' },
-      whatsapp: {
-        verifyToken: 'verify',
-        appSecret,
-        accessToken: 'dummy',
-        phoneNumberId: '1580546558466606',
-        validateSignature: true,
+    const config = loadConfig(
+      {
+        logging: { level: 'silent' },
+        whatsapp: {
+          verifyToken: 'verify',
+          appSecret,
+          accessToken: 'dummy',
+          phoneNumberId: '1580546558466606',
+          validateSignature: true,
+        },
+        flow: {
+          id: '1186446627215685',
+          name: 'SurakshaPatra',
+          mode: 'published',
+          initialScreen: 'WORK_TYPE_SELECTION',
+        },
+        storage: { dbPath: ':memory:', pdfOutputDir: tempDir },
       },
-      flow: {
-        id: '1186446627215685',
-        name: 'SurakshaPatra',
-        mode: 'published',
-        initialScreen: 'WORK_TYPE_SELECTION',
-      },
-      storage: { dbPath: ':memory:', pdfOutputDir: tempDir },
-    });
+      {},
+    );
 
     const app = createApp({
       config,
       logger: createLogger('silent'),
       db: mongoDb,
+      pdfStorage: null,
+      pdfStorageProvider: 'gridfs',
       whatsappClient: mockWhatsappClient,
       pdfGenerator: mockPdfGenerator,
     });
@@ -608,20 +619,24 @@ describe('MongoDatabase & Atlas persistence', () => {
     await mongoDb.init();
 
     const appSecret = 'mongo_draft_secret';
-    const config = loadConfig({
-      logging: { level: 'silent' },
-      whatsapp: {
-        verifyToken: 'verify',
-        appSecret,
-        accessToken: 'dummy',
-        phoneNumberId: '1580546558466606',
-        validateSignature: true,
+    const config = loadConfig(
+      {
+        logging: { level: 'silent' },
+        whatsapp: {
+          verifyToken: 'verify',
+          appSecret,
+          accessToken: 'dummy',
+          phoneNumberId: '1580546558466606',
+          validateSignature: true,
+        },
       },
-    });
+      {},
+    );
     const app = createApp({
       config,
       logger: createLogger('silent'),
       db: mongoDb,
+      pdfStorage: null,
       whatsappClient: {
         async sendTextMessage() {
           return { messages: [{ id: 'wamid.err.1' }] };

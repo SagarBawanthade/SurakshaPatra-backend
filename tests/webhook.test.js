@@ -92,20 +92,23 @@ describe('Webhook integration', () => {
     const appSecret = 'test_meta_app_secret';
     const verifyToken = 'test_verify_token';
 
-    const config = loadConfig({
-      logging: { level: 'silent' },
-      whatsapp: {
-        verifyToken,
-        appSecret,
-        accessToken: 'dummy',
-        phoneNumberId: '12345',
-        validateSignature: true,
+    const config = loadConfig(
+      {
+        logging: { level: 'silent' },
+        whatsapp: {
+          verifyToken,
+          appSecret,
+          accessToken: 'dummy',
+          phoneNumberId: '12345',
+          validateSignature: true,
+        },
+        storage: {
+          dbPath: ':memory:',
+          pdfOutputDir: tempDir,
+        },
       },
-      storage: {
-        dbPath: ':memory:',
-        pdfOutputDir: tempDir,
-      },
-    });
+      {},
+    );
 
     const db = new ContractDatabase(':memory:');
     const whatsappClient = createMockWhatsAppClient();
@@ -116,6 +119,7 @@ describe('Webhook integration', () => {
       config,
       logger,
       db,
+      pdfStorage: null,
       whatsappClient,
       pdfGenerator,
     });
@@ -477,17 +481,20 @@ describe('Webhook integration', () => {
   it('notifies customer politely when unexpected PDF failure occurs on Flow submission', async () => {
     const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sp-fail-'));
     const appSecret = 'test_meta_app_secret';
-    const config = loadConfig({
-      logging: { level: 'silent' },
-      whatsapp: {
-        verifyToken: 'tok',
-        appSecret,
-        accessToken: 'dummy',
-        phoneNumberId: '12345',
-        validateSignature: true,
+    const config = loadConfig(
+      {
+        logging: { level: 'silent' },
+        whatsapp: {
+          verifyToken: 'tok',
+          appSecret,
+          accessToken: 'dummy',
+          phoneNumberId: '12345',
+          validateSignature: true,
+        },
+        storage: { dbPath: ':memory:', pdfOutputDir: tempDir },
       },
-      storage: { dbPath: ':memory:', pdfOutputDir: tempDir },
-    });
+      {},
+    );
     const db = new ContractDatabase(':memory:');
     const whatsappClient = createMockWhatsAppClient();
     const failingPdf = {
@@ -500,6 +507,7 @@ describe('Webhook integration', () => {
       config,
       logger: createLogger('silent'),
       db,
+      pdfStorage: null,
       whatsappClient,
       pdfGenerator: failingPdf,
     });
