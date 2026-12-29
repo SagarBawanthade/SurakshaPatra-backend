@@ -36,6 +36,7 @@ export function loadConfig(overrides = {}, env = process.env) {
     },
     whatsapp: {
       apiVersion: env.WHATSAPP_API_VERSION || 'v21.0',
+      businessAccountId: (env.WHATSAPP_BUSINESS_ACCOUNT_ID || '').trim(),
       phoneNumberId: env.WHATSAPP_PHONE_NUMBER_ID || '',
       accessToken: env.WHATSAPP_ACCESS_TOKEN || '',
       verifyToken: env.WHATSAPP_VERIFY_TOKEN || '',
@@ -79,6 +80,24 @@ export function loadConfig(overrides = {}, env = process.env) {
     pdf: {
       firstPageTopMargin: parseCssLengthOrDefault(env.PDF_FIRST_PAGE_TOP_MARGIN, '90mm'),
     },
+    admin: {
+      username: (env.ADMIN_USERNAME || 'admin').trim(),
+      password: (env.ADMIN_PASSWORD || '').trim(),
+      sessionSecret: (
+        env.ADMIN_SESSION_SECRET ||
+        env.ADMIN_PASSWORD ||
+        env.WHATSAPP_APP_SECRET ||
+        ''
+      ).trim(),
+      sessionTtlHours: parseIntOrDefault(env.ADMIN_SESSION_TTL_HOURS, 24),
+    },
+    googleSheets: {
+      webhookUrl: (env.GOOGLE_SHEETS_WEBHOOK_URL || '').trim(),
+      spreadsheetId: (env.GOOGLE_SHEETS_SPREADSHEET_ID || '').trim(),
+      tabName: (env.GOOGLE_SHEETS_TAB_NAME || 'Contracts').trim(),
+      clientEmail: (env.GOOGLE_SERVICE_ACCOUNT_EMAIL || '').trim(),
+      privateKey: (env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY || '').replace(/\\n/g, '\n').trim(),
+    },
   };
 
   return {
@@ -95,6 +114,8 @@ export function loadConfig(overrides = {}, env = process.env) {
     },
     database: { ...base.database, ...(overrides.database || {}) },
     pdf: { ...base.pdf, ...(overrides.pdf || {}) },
+    admin: { ...base.admin, ...(overrides.admin || {}) },
+    googleSheets: { ...base.googleSheets, ...(overrides.googleSheets || {}) },
   };
 }
 

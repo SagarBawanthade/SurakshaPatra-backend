@@ -112,6 +112,13 @@ function createFakeMongoClient() {
         const found = colData.docs.find((d) => matchesQuery(d, query));
         return found ? cloneBson(found) : null;
       },
+      async deleteOne(query) {
+        const colData = getCollectionData(name);
+        const idx = colData.docs.findIndex((d) => matchesQuery(d, query));
+        if (idx === -1) return { deletedCount: 0 };
+        colData.docs.splice(idx, 1);
+        return { deletedCount: 1 };
+      },
       async updateOne(filter, update, options = {}) {
         const colData = getCollectionData(name);
         let target = colData.docs.find((d) => matchesQuery(d, filter));
@@ -710,5 +717,85 @@ describe('MongoDatabase & Atlas persistence', () => {
     } finally {
       await app.locals.shutdown();
     }
+  });
+
+  it('supports Admin CRUD, workflow queries, and live marketing campaign status tracking in MongoDB', async () => {
+    const { client, bucketFactory } = createFakeMongoClient();
+    const mongoDb = new MongoDatabase({
+      uri: 'mongodb+srv://test:test@cluster.example.mongodb.net/',
+      client,
+      bucketFactory,
+    });
+    await mongoDb.init();
+
+    await mongoDb.recordFlowLaunch({
+      flowToken: 'sp_919511733122_crud1',
+      customerPhone: '919511733122',
+      customerProfileName: 'Nikhil',
+      triggerWebhookEventId: 'wamid.trig.1',
+      triggerMessageText: 'HI',
+      welcomeMessageId: 'wamid.w.1',
+      flowMessageId: 'wamid.f.1',
+    });
+
+    const { contract } = await mongoDb.createContractIfAbsent({
+      contractNumber: 'SP-20261228-CRUD01',
+      idempotencyKey: 'flow:sp_919511733122_crud1',
+      webhookEventId: 'wamid.sub.1',
+      flowToken: 'sp_919511733122_crud1',
+      customerPhone: '919511733122',
+      customerProfileName: 'Nikhil',
+      workType: 'Civil',
+      contractType: 'Labour Only',
+      measurementType: 'Lumpsum',
+      rate: '450000',
+      ownerDetails: { name: 'Nikhil', phone: '919511733122', address: 'Pune' },
+      contractorDetails: { name: 'Ramesh', phone: '919822223333', address: 'Pune' },
+      rawResponseJson: { work_type: 'Civil' },
+    });
+
+    const queried = await mongoDb.queryContracts({ search: 'Nikhil', workType: 'Civil' });
+    assert.equal(queried.total, 1);
+    assert.equal(queried.stats.totalValue, 450000);
+
+    const updated = await mongoDb.updateContractByNumber(
+      contract.contractNumber,
+      {
+        rate: '510000',
+        ownerDetails: { name: 'Nikhil Updated' },
+        adminNotes: 'Updated from dashboard',
+      },
+      'nikhil-admin',
+    );
+    assert.equal(updated.rate, '510000');
+    assert.equal(updated.ownerDetails.name, 'Nikhil Updated');
+    assert.equal(updated.editHistory[0].editedBy, 'nikhil-admin');
+
+    const details = await mongoDb.getContractDetails(contract.contractNumber);
+    assert.equal(details.workflowSession.contract.rate, '510000');
+
+    const contacts = await mongoDb.listMarketingContacts();
+    assert.equal(contacts.length, 1);
+    assert.equal(contacts[0].phone, '919511733122');
+
+    const camp = await mongoDb.createMarketingCampaign({
+      name: 'New Year Promo',
+      messageType: 'template',
+      templateName: 'promo_v1',
+      recipients: [{ phone: '919511733122', name: 'Nikhil', status: 'sent', messageId: 'wamid.cmp.1' }],
+      stats: { total: 1, sent: 1, delivered: 0, read: 0, failed: 0 },
+    });
+    assert.equal(camp.status, 'sending');
+
+    await mongoDb.recordMessageStatusUpdate({ messageId: 'wamid.cmp.1', status: 'read' });
+    const updatedCamp = await mongoDb.getMarketingCampaignById(camp.campaignId);
+    assert.equal(updatedCamp.stats.delivered, 1);
+    assert.equal(updatedCamp.stats.read, 1);
+
+    const deleted = await mongoDb.deleteContractByNumber(contract.contractNumber);
+    assert.equal(deleted.contractNumber, contract.contractNumber);
+    assert.equal((await mongoDb.queryContracts()).total, 0);
+
+    await mongoDb.close();
   });
 });

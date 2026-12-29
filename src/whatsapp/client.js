@@ -6,14 +6,21 @@ import { WhatsAppApiError } from '../utils/errors.js';
 import { retryWithBackoff } from '../utils/retry.js';
 
 export class WhatsAppClient {
-  constructor({ config, logger, httpClient = null }) {
+  constructor({ config, logger, httpClient = null, graphHttpClient = null }) {
     this.config = config;
     this.logger = logger;
     this.baseUrl = `https://graph.facebook.com/${config.whatsapp.apiVersion}/${config.whatsapp.phoneNumberId}`;
+    this.graphBaseUrl = `https://graph.facebook.com/${config.whatsapp.apiVersion}`;
     this.http =
       httpClient ||
       axios.create({
         baseURL: this.baseUrl,
+        timeout: config.whatsapp.timeoutMs,
+      });
+    this.graphHttp =
+      graphHttpClient ||
+      axios.create({
+        baseURL: this.graphBaseUrl,
         timeout: config.whatsapp.timeoutMs,
       });
   }
@@ -211,6 +218,56 @@ export class WhatsAppClient {
         messageId: response.data?.messages?.[0]?.id,
       });
       return response.data;
+    });
+  }
+
+  async sendTemplateMessage({ to, templateName, languageCode = 'en', components = [] }) {
+    const payload = {
+      messaging_product: 'whatsapp',
+      recipient_type: 'individual',
+      to,
+      type: 'template',
+      template: {
+        name: templateName,
+        language: {
+          code: languageCode,
+        },
+        ...(Array.isArray(components) && components.length > 0 ? { components } : {}),
+      },
+    };
+
+    return this.executeWithRetry('sendTemplateMessage', async () => {
+      const response = await this.http.post('/messages', payload, {
+        headers: this.getAuthHeaders({ 'Content-Type': 'application/json' }),
+      });
+      this.logger?.info('Sent WhatsApp template message', {
+        to,
+        templateName,
+        languageCode,
+        messageId: response.data?.messages?.[0]?.id,
+      });
+      return response.data;
+    });
+  }
+
+  async listMessageTemplates({ limit = 100, status = null } = {}) {
+    const wabaId = this.config.whatsapp.businessAccountId;
+    if (!wabaId) {
+      throw new WhatsAppApiError(
+        'WHATSAPP_BUSINESS_ACCOUNT_ID is required to fetch message templates from Meta',
+        { statusCode: 400, retryable: false },
+      );
+    }
+
+    return this.executeWithRetry('listMessageTemplates', async () => {
+      const response = await this.graphHttp.get(`/${wabaId}/message_templates`, {
+        headers: this.getAuthHeaders(),
+        params: {
+          limit,
+          ...(status ? { status } : {}),
+        },
+      });
+      return response.data?.data || [];
     });
   }
 }

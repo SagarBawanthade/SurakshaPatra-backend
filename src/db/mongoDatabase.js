@@ -68,9 +68,48 @@ function normalizeContractDoc(doc) {
     whatsapp_media_id: doc.whatsappMediaId || null,
     whatsapp_document_message_id: doc.whatsappDocumentMessageId || null,
     delivery_status: doc.deliveryStatus || 'pending',
+    admin_notes: doc.adminNotes || '',
+    marketing_opt_out: Boolean(doc.marketingOptOut),
+    edit_history: Array.isArray(doc.editHistory) ? doc.editHistory : [],
     error_message: doc.errorMessage || null,
     created_at: doc.createdAt instanceof Date ? doc.createdAt.toISOString() : doc.createdAt,
     updated_at: doc.updatedAt instanceof Date ? doc.updatedAt.toISOString() : doc.updatedAt,
+  };
+}
+
+function parseNumericRate(rawRate) {
+  const cleaned = String(rawRate || '').replace(/,/g, '').trim();
+  if (!/^\d+(\.\d+)?$/.test(cleaned)) return 0;
+  return Number.parseFloat(cleaned);
+}
+
+function buildContractStats(docs = []) {
+  const byWorkType = {};
+  let sentCount = 0;
+  let failedCount = 0;
+  let pendingCount = 0;
+  let totalValue = 0;
+
+  for (const doc of docs) {
+    const wt = doc.workType || doc.work_type || 'Unknown';
+    byWorkType[wt] = (byWorkType[wt] || 0) + 1;
+    const status = doc.deliveryStatus || doc.delivery_status || 'pending';
+    if (status === 'sent') sentCount += 1;
+    else if (status === 'failed') failedCount += 1;
+    else pendingCount += 1;
+
+    if ((doc.measurementType || doc.measurement_type) === 'Lumpsum') {
+      totalValue += parseNumericRate(doc.rate);
+    }
+  }
+
+  return {
+    totalContracts: docs.length,
+    sentCount,
+    failedCount,
+    pendingCount,
+    totalValue: Math.round(totalValue * 100) / 100,
+    byWorkType,
   };
 }
 
@@ -161,6 +200,8 @@ export class MongoDatabase {
     const webhookEvents = this.db.collection('webhook_events');
     const workflowSessions = this.db.collection('workflow_sessions');
     const contracts = this.db.collection('contracts');
+    const marketingCampaigns = this.db.collection('marketing_campaigns');
+    const adminSettings = this.db.collection('admin_settings');
 
     await Promise.all([
       webhookEvents.createIndex({ eventId: 1 }, { unique: true }),
@@ -202,9 +243,22 @@ export class MongoDatabase {
         { partialFilterExpression: { 'pdf.key': { $type: 'string' } } },
       ),
       contracts.createIndex({ deliveryStatus: 1, updatedAt: -1 }),
+
+      marketingCampaigns.createIndex({ createdAt: -1 }),
+      marketingCampaigns.createIndex(
+        { 'recipients.messageId': 1 },
+        { partialFilterExpression: { 'recipients.messageId': { $type: 'string' } } },
+      ),
+      adminSettings.createIndex({ key: 1 }, { unique: true }),
     ]);
 
-    this.collections = { webhookEvents, workflowSessions, contracts };
+    this.collections = {
+      webhookEvents,
+      workflowSessions,
+      contracts,
+      marketingCampaigns,
+      adminSettings,
+    };
     this.logger?.info('Connected to MongoDB Atlas', {
       dbName: this.dbName,
       pdfBucket: this.pdfBucketName,
@@ -449,7 +503,7 @@ export class MongoDatabase {
     rawStatus = null,
   }) {
     if (!messageId) return;
-    const { workflowSessions, contracts } = await this.ensureConnected();
+    const { workflowSessions, contracts, marketingCampaigns } = await this.ensureConnected();
     const now = new Date();
     const statusEntry = {
       messageId,
@@ -462,7 +516,7 @@ export class MongoDatabase {
       updatedAt: now,
     };
 
-    await Promise.all([
+    const tasks = [
       workflowSessions.updateMany(
         {
           $or: [
@@ -491,7 +545,43 @@ export class MongoDatabase {
           },
         },
       ),
-    ]);
+    ];
+
+    if (marketingCampaigns) {
+      const campaigns = await marketingCampaigns.find({}).sort({ createdAt: -1 }).limit(100).toArray();
+      for (const camp of campaigns) {
+        const idx = Array.isArray(camp.recipients)
+          ? camp.recipients.findIndex((r) => r.messageId === messageId)
+          : -1;
+        if (idx === -1) continue;
+        const updatedRecipients = camp.recipients.map((r, i) =>
+          i === idx
+            ? {
+                ...r,
+                status,
+                errorCode: errorCode || r.errorCode || null,
+                errorTitle: errorTitle || r.errorTitle || null,
+                updatedAt: now,
+              }
+            : r,
+        );
+        const counts = {
+          total: updatedRecipients.length,
+          sent: updatedRecipients.filter((r) => ['sent', 'delivered', 'read'].includes(r.status)).length,
+          delivered: updatedRecipients.filter((r) => ['delivered', 'read'].includes(r.status)).length,
+          read: updatedRecipients.filter((r) => r.status === 'read').length,
+          failed: updatedRecipients.filter((r) => r.status === 'failed').length,
+        };
+        tasks.push(
+          marketingCampaigns.updateOne(
+            { _id: camp._id },
+            { $set: { recipients: updatedRecipients, stats: counts, updatedAt: now } },
+          ),
+        );
+      }
+    }
+
+    await Promise.all(tasks);
   }
 
   async getContractByIdempotencyKey(idempotencyKey) {
@@ -631,12 +721,13 @@ export class MongoDatabase {
     }
 
     let pdfRecord = existing?.pdf || null;
+    const forceReplace = Boolean(typeof pdfInput === 'object' && pdfInput?.forceReplace);
     if (typeof pdfInput === 'object' && pdfInput?.remotePdf) {
       pdfRecord = {
         ...pdfInput.remotePdf,
         localPath: filePath,
       };
-    } else if (!pdfRecord?.fileId && !pdfRecord?.key && buffer) {
+    } else if ((forceReplace || (!pdfRecord?.fileId && !pdfRecord?.key)) && buffer) {
       const sha256 = crypto.createHash('sha256').update(buffer).digest('hex');
       const metadata = {
         contentType: 'application/pdf',
@@ -836,6 +927,162 @@ export class MongoDatabase {
     return docs.map(normalizeContractDoc);
   }
 
+  async queryContracts({
+    search = '',
+    workType = '',
+    deliveryStatus = '',
+    limit = 100,
+    skip = 0,
+  } = {}) {
+    const { contracts } = await this.ensureConnected();
+    const docs = await contracts.find({}).sort({ createdAt: -1 }).limit(5000).toArray();
+    const stats = buildContractStats(docs);
+
+    const q = String(search || '').trim().toLowerCase();
+    const wt = String(workType || '').trim().toLowerCase();
+    const ds = String(deliveryStatus || '').trim().toLowerCase();
+
+    const filtered = docs.filter((doc) => {
+      if (wt && (doc.workType || '').toLowerCase() !== wt) return false;
+      if (ds && (doc.deliveryStatus || '').toLowerCase() !== ds) return false;
+      if (!q) return true;
+      const haystack = [
+        doc.contractNumber,
+        doc.customerPhone,
+        doc.customerProfileName,
+        doc.workType,
+        doc.ownerDetails?.name,
+        doc.ownerDetails?.phone,
+        doc.contractorDetails?.name,
+        doc.contractorDetails?.phone,
+        doc.projectDetails?.siteAddress,
+        doc.projectDetails?.siteVillageCity,
+        doc.projectDetails?.projectTitle,
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+
+    const sliced = filtered.slice(skip, skip + limit).map(normalizeContractDoc);
+    return { items: sliced, total: filtered.length, stats };
+  }
+
+  async getContractDetails(contractNumber) {
+    const { contracts, workflowSessions } = await this.ensureConnected();
+    const doc = await contracts.findOne({ contractNumber });
+    if (!doc) return null;
+    const contract = normalizeContractDoc(doc);
+    let workflowSession = null;
+    if (doc.flowToken) {
+      workflowSession = await workflowSessions.findOne({ flowToken: doc.flowToken });
+    } else if (doc.webhookEventId) {
+      workflowSession = await workflowSessions.findOne({
+        'submission.webhookEventId': doc.webhookEventId,
+      });
+    }
+    return { contract, workflowSession };
+  }
+
+  async updateContractByNumber(contractNumber, updates = {}, editor = 'admin') {
+    const { contracts, workflowSessions } = await this.ensureConnected();
+    const existing = await contracts.findOne({ contractNumber });
+    if (!existing) return null;
+
+    const now = new Date();
+    const setFields = { updatedAt: now };
+    const changedFields = [];
+
+    const mergeNested = (key, incoming) => {
+      if (!incoming || typeof incoming !== 'object') return;
+      setFields[key] = { ...(existing[key] || {}), ...incoming };
+      changedFields.push(key);
+    };
+
+    mergeNested('ownerDetails', updates.ownerDetails);
+    mergeNested('contractorDetails', updates.contractorDetails);
+    mergeNested('projectDetails', updates.projectDetails);
+    if (updates.subcategoryDetails !== undefined) {
+      setFields.subcategoryDetails = updates.subcategoryDetails;
+      changedFields.push('subcategoryDetails');
+    }
+    if (updates.categoryDetails !== undefined) {
+      setFields.categoryDetails = updates.categoryDetails;
+      changedFields.push('categoryDetails');
+    }
+
+    for (const scalarKey of [
+      'workType',
+      'contractType',
+      'measurementType',
+      'rate',
+      'rateUnit',
+      'adminNotes',
+      'marketingOptOut',
+    ]) {
+      if (updates[scalarKey] !== undefined) {
+        setFields[scalarKey] =
+          scalarKey === 'rate' ? String(updates[scalarKey]) : updates[scalarKey];
+        changedFields.push(scalarKey);
+      }
+    }
+
+    const editEntry = {
+      editedBy: editor,
+      editedAt: now.toISOString(),
+      changedFields,
+      note: updates.editNote || null,
+    };
+    const editHistory = Array.isArray(existing.editHistory)
+      ? [...existing.editHistory, editEntry]
+      : [editEntry];
+    setFields.editHistory = editHistory;
+
+    await contracts.updateOne({ contractNumber }, { $set: setFields });
+
+    const updated = await contracts.findOne({ contractNumber });
+    await workflowSessions.updateOne(
+      { 'contract.contractNumber': contractNumber },
+      {
+        $set: {
+          'contract.workType': updated.workType,
+          'contract.contractType': updated.contractType,
+          'contract.measurementType': updated.measurementType,
+          'contract.rate': updated.rate,
+          'contract.rateUnit': updated.rateUnit,
+          'contract.ownerDetails': updated.ownerDetails,
+          'contract.contractorDetails': updated.contractorDetails,
+          'contract.projectDetails': updated.projectDetails,
+          updatedAt: now,
+        },
+      },
+    );
+
+    return normalizeContractDoc(updated);
+  }
+
+  async deleteContractByNumber(contractNumber) {
+    const { contracts, workflowSessions } = await this.ensureConnected();
+    const existing = await contracts.findOne({ contractNumber });
+    if (!existing) return null;
+
+    if (typeof contracts.deleteOne === 'function') {
+      await contracts.deleteOne({ contractNumber });
+    }
+    await workflowSessions.updateOne(
+      { 'contract.contractNumber': contractNumber },
+      {
+        $set: {
+          stage: 'contract_deleted',
+          'contract.deliveryStatus': 'deleted',
+          updatedAt: new Date(),
+        },
+      },
+    );
+    return normalizeContractDoc(existing);
+  }
+
   async getWorkflowSessionByFlowToken(flowToken) {
     const { workflowSessions } = await this.ensureConnected();
     return workflowSessions.findOne({ flowToken });
@@ -844,6 +1091,173 @@ export class MongoDatabase {
   async listWorkflowSessions(limit = 50) {
     const { workflowSessions } = await this.ensureConnected();
     return workflowSessions.find({}).sort({ updatedAt: -1 }).limit(limit).toArray();
+  }
+
+  async queryWorkflowSessions({ search = '', stage = '', limit = 100, skip = 0 } = {}) {
+    const { workflowSessions } = await this.ensureConnected();
+    const docs = await workflowSessions.find({}).sort({ updatedAt: -1 }).limit(5000).toArray();
+
+    const stageCounts = {};
+    for (const doc of docs) {
+      const st = doc.stage || 'unknown';
+      stageCounts[st] = (stageCounts[st] || 0) + 1;
+    }
+
+    const q = String(search || '').trim().toLowerCase();
+    const stFilter = String(stage || '').trim().toLowerCase();
+
+    const filtered = docs.filter((doc) => {
+      if (stFilter && (doc.stage || '').toLowerCase() !== stFilter) return false;
+      if (!q) return true;
+      const haystack = [
+        doc.flowToken,
+        doc.customerPhone,
+        doc.customerProfileName,
+        doc.trigger?.messageText,
+        doc.contract?.contractNumber,
+        doc.contract?.ownerDetails?.name,
+        doc.submission?.parsedPayload?.owner_name,
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+
+    return {
+      items: filtered.slice(skip, skip + limit),
+      total: filtered.length,
+      stageCounts,
+    };
+  }
+
+  async listMarketingContacts({ workType = '', search = '' } = {}) {
+    const { contracts, workflowSessions } = await this.ensureConnected();
+    const [contractDocs, sessionDocs] = await Promise.all([
+      contracts.find({}).sort({ createdAt: -1 }).limit(5000).toArray(),
+      workflowSessions.find({}).sort({ updatedAt: -1 }).limit(5000).toArray(),
+    ]);
+
+    const byPhone = new Map();
+    for (const c of contractDocs) {
+      const phone = String(c.customerPhone || '').trim();
+      if (!phone) continue;
+      const entry = byPhone.get(phone) || {
+        phone,
+        name: c.ownerDetails?.name || c.customerProfileName || phone,
+        profileName: c.customerProfileName || null,
+        workTypes: new Set(),
+        contractCount: 0,
+        lastContractNumber: c.contractNumber,
+        lastActiveAt: c.createdAt,
+        marketingOptOut: false,
+      };
+      if (c.workType) entry.workTypes.add(c.workType);
+      entry.contractCount += 1;
+      if (c.marketingOptOut) entry.marketingOptOut = true;
+      byPhone.set(phone, entry);
+    }
+
+    for (const s of sessionDocs) {
+      const phone = String(s.customerPhone || '').trim();
+      if (!phone) continue;
+      if (!byPhone.has(phone)) {
+        byPhone.set(phone, {
+          phone,
+          name: s.submission?.parsedPayload?.owner_name || s.customerProfileName || phone,
+          profileName: s.customerProfileName || null,
+          workTypes: new Set(s.contract?.workType ? [s.contract.workType] : []),
+          contractCount: 0,
+          lastContractNumber: s.contract?.contractNumber || null,
+          lastActiveAt: s.updatedAt || s.createdAt,
+          marketingOptOut: false,
+        });
+      }
+    }
+
+    const wt = String(workType || '').trim().toLowerCase();
+    const q = String(search || '').trim().toLowerCase();
+    return Array.from(byPhone.values())
+      .map((item) => ({
+        ...item,
+        workTypes: Array.from(item.workTypes),
+        lastActiveAt:
+          item.lastActiveAt instanceof Date ? item.lastActiveAt.toISOString() : item.lastActiveAt,
+      }))
+      .filter((item) => {
+        if (wt && !item.workTypes.some((w) => w.toLowerCase() === wt)) return false;
+        if (!q) return true;
+        return `${item.phone} ${item.name} ${item.profileName || ''} ${item.lastContractNumber || ''}`
+          .toLowerCase()
+          .includes(q);
+      });
+  }
+
+  async createMarketingCampaign(campaign) {
+    const { marketingCampaigns } = await this.ensureConnected();
+    const now = new Date();
+    const doc = {
+      _id: new ObjectId(),
+      campaignId: campaign.campaignId || `CMP-${now.toISOString().slice(0, 10).replace(/-/g, '')}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`,
+      name: campaign.name,
+      messageType: campaign.messageType || 'template',
+      templateName: campaign.templateName || null,
+      languageCode: campaign.languageCode || 'en',
+      components: campaign.components || [],
+      textBody: campaign.textBody || null,
+      status: campaign.status || 'sending',
+      recipients: campaign.recipients || [],
+      stats: campaign.stats || {
+        total: (campaign.recipients || []).length,
+        sent: 0,
+        delivered: 0,
+        read: 0,
+        failed: 0,
+      },
+      createdBy: campaign.createdBy || 'admin',
+      createdAt: now,
+      updatedAt: now,
+    };
+    await marketingCampaigns.insertOne(doc);
+    return { ...doc, id: toIdString(doc._id) };
+  }
+
+  async updateMarketingCampaign(campaignId, updates = {}) {
+    const { marketingCampaigns } = await this.ensureConnected();
+    const now = new Date();
+    await marketingCampaigns.updateOne(
+      { campaignId },
+      { $set: { ...updates, updatedAt: now } },
+    );
+    return marketingCampaigns.findOne({ campaignId });
+  }
+
+  async listMarketingCampaigns(limit = 50) {
+    const { marketingCampaigns } = await this.ensureConnected();
+    return marketingCampaigns.find({}).sort({ createdAt: -1 }).limit(limit).toArray();
+  }
+
+  async getMarketingCampaignById(campaignId) {
+    const { marketingCampaigns } = await this.ensureConnected();
+    return marketingCampaigns.findOne({ campaignId });
+  }
+
+  async getAdminSettings() {
+    const { adminSettings } = await this.ensureConnected();
+    const doc = await adminSettings.findOne({ key: 'integrations' });
+    return doc?.value || {};
+  }
+
+  async saveAdminSettings(partial = {}) {
+    const { adminSettings } = await this.ensureConnected();
+    const existing = await this.getAdminSettings();
+    const merged = { ...existing, ...partial, updatedAt: new Date().toISOString() };
+    await adminSettings.updateOne(
+      { key: 'integrations' },
+      { $set: { key: 'integrations', value: merged, updatedAt: new Date() } },
+      { upsert: true },
+    );
+    return merged;
   }
 
   async close() {

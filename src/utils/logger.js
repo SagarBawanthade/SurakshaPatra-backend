@@ -22,6 +22,14 @@ const SENSITIVE_KEYS = new Set([
   'access_key_id',
   'secretaccesskey',
   'secret_access_key',
+  'adminpassword',
+  'admin_password',
+  'adminsessionsecret',
+  'admin_session_secret',
+  'privatekey',
+  'private_key',
+  'googleserviceaccountprivatekey',
+  'google_service_account_private_key',
 ]);
 
 export function redact(value, depth = 0) {

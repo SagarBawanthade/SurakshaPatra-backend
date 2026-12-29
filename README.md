@@ -14,6 +14,13 @@ Local Node.js + Express backend for **Suraksha Patra**, integrating with the Wha
 ├── scripts/
 │   └── simulateFlowSubmit.js             # Local Flow submission webhook simulator
 ├── src/
+│   ├── admin/
+│   │   ├── adminAuth.js                  # Signed cookie / Bearer session authentication + rate limit
+│   │   ├── adminRoutes.js                # /admin UI static server & /api/admin/* REST APIs
+│   │   ├── adminService.js               # Contract CRUD, PDF regeneration, resend & WhatsApp campaigns
+│   │   ├── exportService.js              # UTF-8 CSV & multi-sheet Excel (.xlsx) exporter
+│   │   ├── googleSheetsService.js        # Google Sheets sync (Apps Script Webhook & Service Account JWT)
+│   │   └── public/                       # Suraksha Patra Admin Web Dashboard UI
 │   ├── app.js                            # Express app wiring and dependency injection
 │   ├── server.js                         # HTTP server startup and graceful shutdown
 │   ├── config/
@@ -79,6 +86,15 @@ Set `MONGODB_URI` in `.env` (with `DB_PROVIDER=auto` or `DB_PROVIDER=mongodb`) t
 - **Cloudflare R2 (`R2_BUCKET`)**: Stores the generated PDF files under `<R2_KEY_PREFIX>/<YYYY>/<MM>/<filename>.pdf` and saves `<R2_PUBLIC_BASE_URL>/<key>` directly in MongoDB (`pdfUrl` & `pdf.url`) without storing S3 API endpoints or GridFS binary chunks.
 
 When R2 credentials are unset, PDFs fall back to MongoDB GridFS (`contract_pdfs`) if `MONGODB_URI` is configured, or local disk (`./generated/contracts`) with SQLite (`SQLITE_DB_PATH`).
+
+## Admin Dashboard, Exports & WhatsApp Marketing
+
+Set `ADMIN_PASSWORD` in `.env` (and optionally `WHATSAPP_BUSINESS_ACCOUNT_ID` for fetching Meta message templates) to access the web dashboard at `/admin`:
+
+- **Contracts & PDF Manager**: View, search, filter, edit contract details, regenerate Marathi PDFs directly into Cloudflare R2, preview PDFs inline, and resend on WhatsApp.
+- **Workflow Funnel**: Inspect every WhatsApp Flow session, trigger, draft/validation outcome, and delivery/read receipt.
+- **Exports & Google Sheets**: Download UTF-8 `.csv` or multi-sheet `.xlsx` workbooks, or sync live directly to Google Sheets via Apps Script Webhook or Service Account credentials.
+- **WhatsApp Marketing**: Sync Meta-approved message templates (`GET /{WABA_ID}/message_templates`), pick recipients from database customers or custom numbers, launch template campaigns, and track delivery/read counts.
 
 ## Active Civil Contract Flow & Stamp Paper PDF Layout
 

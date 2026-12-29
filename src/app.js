@@ -12,6 +12,10 @@ import { ContractService } from './contract/contractService.js';
 import { ConversationHandler } from './conversation/conversationHandler.js';
 import { createWebhookController } from './webhook/webhookController.js';
 import { createWebhookRouter } from './webhook/webhookRoutes.js';
+import { createAdminAuth } from './admin/adminAuth.js';
+import { GoogleSheetsService } from './admin/googleSheetsService.js';
+import { AdminService } from './admin/adminService.js';
+import { createAdminRouter } from './admin/adminRoutes.js';
 
 export function createApp(dependencies = {}) {
   const config = dependencies.config || loadConfig();
@@ -56,6 +60,25 @@ export function createApp(dependencies = {}) {
       contractService,
       logger,
     });
+  const googleSheetsService =
+    dependencies.googleSheetsService ||
+    new GoogleSheetsService({
+      config,
+      db,
+      logger,
+    });
+  const adminAuth = dependencies.adminAuth || createAdminAuth({ config });
+  const adminService =
+    dependencies.adminService ||
+    new AdminService({
+      config,
+      db,
+      pdfGenerator,
+      pdfStorage,
+      whatsappClient,
+      googleSheetsService,
+      logger,
+    });
 
   const pendingTasks = new Set();
 
@@ -80,6 +103,15 @@ export function createApp(dependencies = {}) {
     pendingTasks,
   });
 
+  const { apiRouter, uiRouter } = createAdminRouter({
+    adminAuth,
+    adminService,
+    googleSheetsService,
+    config,
+  });
+  app.use('/api/admin', apiRouter);
+  app.use('/admin', uiRouter);
+
   app.use('/', createWebhookRouter({ controller: webhookController, signatureMiddleware }));
 
   app.use(notFoundHandler);
@@ -93,6 +125,8 @@ export function createApp(dependencies = {}) {
   app.locals.whatsappClient = whatsappClient;
   app.locals.contractService = contractService;
   app.locals.conversationHandler = conversationHandler;
+  app.locals.adminService = adminService;
+  app.locals.googleSheetsService = googleSheetsService;
 
   app.locals.flushWebhookTasks = async () => {
     while (pendingTasks.size > 0) {
