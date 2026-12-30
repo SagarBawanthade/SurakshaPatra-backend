@@ -42,6 +42,30 @@ export const TEMPLATE_REGISTRY = Object.freeze([
     measurementType: 'Lumpsum',
     templatePath: path.resolve(USED_TEMPLATES_DIR, 'painting_lumpsum_mr.html'),
   },
+  {
+    workType: 'Tiling',
+    contractType: null,
+    measurementType: 'Per Unit',
+    templatePath: path.resolve(USED_TEMPLATES_DIR, 'tiling_unit_mr.html'),
+  },
+  {
+    workType: 'POP',
+    contractType: null,
+    measurementType: 'Per Unit',
+    templatePath: path.resolve(USED_TEMPLATES_DIR, 'pop_unit_mr.html'),
+  },
+  {
+    workType: 'Furniture',
+    contractType: null,
+    measurementType: 'Percentage',
+    templatePath: path.resolve(USED_TEMPLATES_DIR, 'furniture_percentage_mr.html'),
+  },
+  {
+    workType: 'Waterproofing',
+    contractType: null,
+    measurementType: 'Per Unit',
+    templatePath: path.resolve(USED_TEMPLATES_DIR, 'waterproofing_unit_mr.html'),
+  },
 ]);
 
 function normalize(value) {

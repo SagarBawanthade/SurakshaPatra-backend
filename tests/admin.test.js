@@ -177,9 +177,12 @@ describe('Admin Dashboard, Exports, Google Sheets & WhatsApp Marketing', () => {
       flow_token: overrides.flow_token || 'sp_919511733122_seed1',
       submission_stage: 'Final',
       work_type: overrides.work_type || 'Plumbing',
-      contract_type: 'Labour Only',
-      measurement_type: 'Lumpsum',
-      rate: overrides.rate || '75000',
+      contract_type: overrides.contract_type || 'Labour Only',
+      measurement_type: overrides.measurement_type || 'Lumpsum',
+      rate: overrides.rate !== undefined ? overrides.rate : '75000',
+      ...(overrides.unit_rate ? { unit_rate: overrides.unit_rate } : {}),
+      ...(overrides.percentage_rate ? { percentage_rate: overrides.percentage_rate } : {}),
+      ...(overrides.rate_unit ? { rate_unit: overrides.rate_unit } : {}),
       owner_name: overrides.owner_name || 'Sagar Patil',
       owner_phone: overrides.owner_phone || '919511733122',
       owner_address: 'Baner, Pune',
@@ -504,5 +507,45 @@ describe('Admin Dashboard, Exports, Google Sheets & WhatsApp Marketing', () => {
       .set('Authorization', authHeader);
     assert.equal(campaignsList.status, 200);
     assert.equal(campaignsList.body.total, 1);
+  });
+
+  it('validates Percentage and Per Unit rates on Admin PATCH and regenerates PDF', async () => {
+    const { app, appSecret } = setupAdminTestApp();
+    await seedContractViaWebhook(app, appSecret, {
+      flow_token: 'sp_919511733122_furn',
+      wamid: 'wamid.furn.1',
+      work_type: 'Furniture',
+      contract_type: 'Labour Only',
+      measurement_type: 'Percentage',
+      rate: '',
+      percentage_rate: '20',
+      rate_unit: '%',
+      owner_name: 'Vikram',
+    });
+
+    const loginRes = await request(app)
+      .post('/api/admin/auth/login')
+      .send({ username: 'admin', password: 'StrongAdminPassword123' });
+    const authHeader = `Bearer ${loginRes.body.token}`;
+
+    const listRes = await request(app)
+      .get('/api/admin/contracts?workType=Furniture')
+      .set('Authorization', authHeader);
+    assert.equal(listRes.body.total, 1);
+    const cn = listRes.body.items[0].contractNumber;
+
+    const badPctRes = await request(app)
+      .patch(`/api/admin/contracts/${cn}`)
+      .set('Authorization', authHeader)
+      .send({ rate: '125' });
+    assert.equal(badPctRes.status, 400);
+
+    const okPctRes = await request(app)
+      .patch(`/api/admin/contracts/${cn}`)
+      .set('Authorization', authHeader)
+      .send({ rate: '18.5%', regeneratePdf: true });
+    assert.equal(okPctRes.status, 200);
+    assert.equal(okPctRes.body.contract.rate, '18.5');
+    assert.equal(okPctRes.body.contract.rateUnit, '%');
   });
 });

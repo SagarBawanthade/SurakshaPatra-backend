@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <title>टाईल्स व ग्रॅनाइट कामाचा करारनामा (Per Unit) - {{contractNumber}}</title>
+{{> contractStyles}}
+{{> tradeStyles}}
+</head>
+<body>
+  {{> tradeHeaderAndParties
+      agreementTitle="टाईल्स व ग्रॅनाइट कामाचा करारनामा"
+      agreementSubtitle="TILING & GRANITE WORK AGREEMENT – LABOUR ONLY, PER UNIT MEASUREMENT"
+      tradeAgreementLabel="टाईल्स व ग्रॅनाइट कामाचा (Tiling & Granite Work)"
+      contractorHeading="द्वितीय पक्ष – टाईल्स कंत्राटदार (TILING CONTRACTOR)"
+      contractorShortRole="टाईल्स कंत्राटदार"
+      workDisplayLabel="Tiling (टाईल्स व ग्रॅनाइट काम)"
+      drawingLabel="टाईल्स / ग्रॅनाइट लेआउट ड्रॉइंग उपलब्ध (होय / नाही)"
+      showContractorLicense=false}}
+
+  {{> tradeScopeTable}}
+
+  <section class="section keep-together">
+    <h2 class="section-title">4. कराराचा प्रकार व कामाची व्याप्ती (Nature &amp; Scope of Work)</h2>
+    <p>
+      हा करार <strong>{{contractType}} – Per Unit Measurement</strong> या स्वरूपाचा आहे (मान्य आधारभूत मजुरी दर: <strong>₹ {{rate}}</strong> {{rateUnitDisplay}}).
+    </p>
+    <ol>
+      <li>कंत्राटदाराने या करारामध्ये नमूद केलेल्या व्याप्तीनुसार टाईल्स व ग्रॅनाइट बसविण्याचे काम मजुरी तत्त्वावर पूर्ण करावयाचे आहे.</li>
+      <li>टाईल्स, ग्रॅनाइट, अॅडहेसिव्ह, ग्राऊट व इतर आवश्यक मुख्य साहित्य मालकाने पुरवावयाचे आहे.</li>
+      <li>कंत्राटदाराला प्रत्यक्ष पूर्ण केलेल्या व दोन्ही पक्षांनी मान्य केलेल्या कामाच्या मोजमापानुसार पेमेंट दिले जाईल.</li>
+      <li>या करारात नमूद केलेले दर हे केवळ मजुरीचे दर आहेत; साहित्याची किंमत त्यामध्ये समाविष्ट नाही.</li>
+    </ol>
+
+    <h3 class="subsection-title">A. Tiling Work (टाईल्स बसविण्याचे काम)</h3>
+    <ul>
+      {{#if categoryDetails.flags.floorTiles}}<li><strong>Floor Tiles:</strong> जमिनीवर टाईल्स बसविणे.</li>{{/if}}
+      {{#if categoryDetails.flags.wallTiles}}<li><strong>Wall Tiles:</strong> भिंतींवर टाईल्स बसविणे (बाथरूम, किचन व इतर भिंती).</li>{{/if}}
+      {{#if categoryDetails.flags.skirting}}<li><strong>Skirting:</strong> आवश्यक ठिकाणी स्कर्टिंग बसविणे.</li>{{/if}}
+      {{#if categoryDetails.flags.terraceTiling}}<li><strong>Terrace Tiling:</strong> टेरेस व मोकळ्या भागावर टाईल्स बसविणे.</li>{{/if}}
+      {{#if categoryDetails.flags.staircaseTiling}}<li><strong>Staircase Tiling:</strong> जिन्याच्या पायऱ्यांवर टाईल्स बसविणे.</li>{{/if}}
+    </ul>
+
+    <h3 class="subsection-title">B. Granite Work (ग्रॅनाइट काम)</h3>
+    <ul>
+      {{#if categoryDetails.flags.kitchenPlatformGranite}}<li><strong>Kitchen Platform Granite Fitting:</strong> किचन प्लॅटफॉर्मवर ग्रॅनाइट बसविणे.</li>{{/if}}
+      {{#if categoryDetails.flags.zeroMoulding}}<li><strong>Zero Moulding:</strong> ग्रॅनाइट झिरो मोल्डिंग व फिनिशिंग.</li>{{/if}}
+      {{#if categoryDetails.flags.singleEdgeMoulding}}<li><strong>Single Edge Moulding:</strong> सिंगल एज मोल्डिंग काम.</li>{{/if}}
+      {{#if categoryDetails.flags.doubleEdgeMoulding}}<li><strong>Double Edge Moulding:</strong> डबल एज मोल्डिंग काम.</li>{{/if}}
+      {{#if categoryDetails.flags.staircaseGraniteTread}}<li><strong>Staircase Granite Tread:</strong> जिन्याच्या पायऱ्यांचा ग्रॅनाइट ट्रेड बसविणे.</li>{{/if}}
+      {{#if categoryDetails.flags.staircaseGraniteRiser}}<li><strong>Staircase Granite Riser:</strong> जिन्याच्या पायऱ्यांचा ग्रॅनाइट रायझर बसविणे.</li>{{/if}}
+    </ul>
+    <p>वरील कामांपैकी प्रत्यक्ष करावयाची कामे व त्यांची व्याप्ती Annexure A मध्ये नमूद केली आहे.</p>
+  </section>
+
+  <section class="section keep-together">
+    <h2 class="section-title">5. साहित्याची जबाबदारी (Material Responsibility)</h2>
+    <h3 class="subsection-title">5.1 मालकाची जबाबदारी</h3>
+    <p>मालकाने खालील साहित्य कामाच्या गरजेनुसार योग्य प्रमाणात व वेळेवर उपलब्ध करून द्यावे:</p>
+    <ul>
+      <li>Floor Tiles व Wall Tiles, तसेच आवश्यक Granite.</li>
+      <li>Tile Adhesive / Cement व Grout / Joint Filling Material.</li>
+      <li>आवश्यक कटिंगसाठी लागणारे कटिंग ब्लेड्स व इतर Consumables तसेच मुख्य साहित्य.</li>
+    </ul>
+
+    <h3 class="subsection-title">5.2 कंत्राटदाराची जबाबदारी</h3>
+    <ul>
+      <li>आवश्यक कुशल गवंडी, मजूर व कामगार उपलब्ध करून देणे.</li>
+      <li>कामासाठी लागणारी सामान्य हातसाधने व उपकरणे (कटर, लेव्हल ट्यूब, ट्रॉवेल इ.) उपलब्ध करून देणे.</li>
+      <li>योग्य पद्धतीने टाईल्स व ग्रॅनाइट बसविणे आणि साहित्याचा अनावश्यक अपव्यय टाळणे.</li>
+      <li>कामाच्या ठिकाणी शिस्त व स्वच्छता राखणे व काम पूर्ण झाल्यानंतर संबंधित जागा स्वच्छ करून देणे.</li>
+    </ul>
+  </section>
+
+  <section class="section keep-together">
+    <h2 class="section-title">6. दर व पेमेंटची पद्धत (Rate &amp; Payment Method)</h2>
+    <ol>
+      <li>या करारातील सर्व कामांचे पेमेंट <strong>Per Unit Measurement</strong> पद्धतीने केले जाईल (आधारभूत दर: <strong>₹ {{rate}}</strong> {{rateUnitDisplay}}).</li>
+      <li>प्रत्येक कामासाठी स्वतंत्र मजुरी दर Annexure B नुसार निश्चित करण्यात आला आहे.</li>
+      <li>प्रत्यक्ष पूर्ण केलेल्या व मान्य केलेल्या कामाच्या प्रमाणानुसार बिल तयार केले जाईल.</li>
+      <li>पेमेंटची वारंवारता दोन्ही पक्षांच्या संमतीने निश्चित केली जाईल: <strong>साप्ताहिक / पंधरवड्याने / कामाच्या टप्प्यानुसार</strong> (मान्य केलेली पद्धत: __________________________).</li>
+      <li>अंतिम पेमेंट सर्व काम पूर्ण झाल्यानंतर व अंतिम मोजमाप मान्य झाल्यानंतर केले जाईल.</li>
+      <li>आधी दिलेली आगाऊ रक्कम असल्यास ती अंतिम बिलातून समायोजित केली जाईल.</li>
+    </ol>
+  </section>
+
+  <section class="section keep-together">
+    <h2 class="section-title">7. मोजमापाची पद्धत (Measurement Method)</h2>
+    <ol>
+      <li>कंत्राटदाराने पूर्ण केलेल्या कामाचे मोजमाप मालक किंवा मालकाच्या प्रतिनिधीच्या उपस्थितीत घ्यावे; दोन्ही पक्षांनी मान्य केलेले प्रत्यक्ष मोजमापच बिलासाठी ग्राह्य धरले जाईल.</li>
+      <li>Tiling Work तसेच Staircase Granite Tread व Riser चे मोजमाप <strong>Sq.ft.</strong> (किंवा मान्य युनिट <strong>{{rateUnitDisplay}}</strong>) मध्ये केले जाईल.</li>
+      <li>Granite Work मधील Kitchen Platform Fitting व Moulding चे मोजमाप <strong>Running Ft.</strong> मध्ये केले जाईल.</li>
+      <li>एकाच कामाचे दुबार मोजमाप करून बिल तयार करता येणार नाही.</li>
+      <li>मोजमापाबाबत मतभेद झाल्यास दोन्ही पक्षांनी प्रत्यक्ष जागेवर पुन्हा मोजमाप करून नोंद निश्चित करावी.</li>
+      <li>प्रत्येक मोजमापाची नोंद Annexure C मधील Measurement Register मध्ये ठेवावी.</li>
+    </ol>
+  </section>
+
+  <section class="section keep-together">
+    <h2 class="section-title">8. कामाच्या गुणवत्तेबाबत अटी (Quality of Work)</h2>
+    <ol>
+      <li>टाईल्स योग्य लेव्हल व अलाइनमेंटमध्ये बसवाव्यात व टाईल्समधील सांधे (Joints) शक्यतो एकसमान ठेवावेत.</li>
+      <li>बाथरूम, बाल्कनी व टेरेसमध्ये पाण्याचा निचरा होण्यासाठी आवश्यकतेनुसार योग्य उतार (Slope) ठेवावा.</li>
+      <li>टाईल्समध्ये अनावश्यक पोकळी (Hollow Sound) राहणार नाही याची काळजी घ्यावी.</li>
+      <li>ग्रॅनाइटचे कटिंग व फिटिंग व्यवस्थित करावे तसेच Moulding व Edge Finishing स्वच्छ व योग्य प्रकारे करावे.</li>
+      <li>काम पूर्ण झाल्यानंतर सांधे व पृष्ठभाग व्यवस्थित स्वच्छ करावा; मालकाने तपासणी करून त्रुटी आढळल्यास कंत्राटदाराला त्या दुरुस्त करण्याची वाजवी संधी द्यावी.</li>
+    </ol>
+  </section>
+
+  <section class="section keep-together">
+    <h2 class="section-title">9. अतिरिक्त काम (Extra Work) आणि 10. कालावधी व विलंब (Time Schedule &amp; Delay)</h2>
+    <ol>
+      <li>या करारात नमूद नसलेले कोणतेही अतिरिक्त काम करण्यापूर्वी त्याची व्याप्ती व दर दोन्ही पक्षांनी स्वतंत्र लेखी संमतीने निश्चित करावेत; अतिरिक्त कामाचे पेमेंट मूळ करारातील दरांनुसार आपोआप लागू होणार नाही.</li>
+      <li>मालकाच्या सूचनेनुसार डिझाइन किंवा कामाच्या पद्धतीत बदल झाल्यास वेळ व मजुरीबाबत दोन्ही पक्षांनी परस्पर संमतीने निर्णय घ्यावा.</li>
+      <li>कंत्राटदाराने ठरलेल्या तारखेला काम सुरू करून मान्य कालावधीत पूर्ण करण्याचा प्रयत्न करावा; मालकाकडून साहित्य उशिरा मिळणे किंवा साइट उपलब्ध नसणे यामुळे काम थांबल्यास तारीख दोन्ही पक्षांच्या संमतीने वाढविता येईल.</li>
+      <li>कंत्राटदाराच्या नियंत्रणातील कारणांमुळे विलंब होत असल्यास त्याने मालकाला आगाऊ माहिती द्यावी व कालावधीतील बदल लेखी नोंदवावा.</li>
+    </ol>
+  </section>
+
+  <section class="section keep-together">
+    <h2 class="section-title">11. मालमत्तेचे नुकसान व सुरक्षितता आणि 12. तपासणी व त्रुटी दुरुस्ती</h2>
+    <ol>
+      <li>काम करताना उपलब्ध मालमत्ता व इतर पूर्ण झालेल्या कामांचे नुकसान होणार नाही याची काळजी घ्यावी; कंत्राटदार किंवा कामगारांच्या निष्काळजीपणामुळे नुकसान झाल्यास दोन्ही पक्षांनी चर्चा करून योग्य तोडगा काढावा.</li>
+      <li>कामगारांच्या सुरक्षिततेसाठी आवश्यक काळजी कंत्राटदाराने घ्यावी व साहित्याची नासधूस किंवा अस्वच्छता टाळावी.</li>
+      <li>मालकाला काम सुरू असताना व पूर्ण झाल्यानंतर तपासणी करण्याचा अधिकार राहील; कामाच्या गुणवत्तेतील त्रुटी कंत्राटदाराने वाजवी कालावधीत दुरुस्त कराव्यात.</li>
+      <li>साहित्याच्या गुणवत्तेमुळे किंवा उत्पादनातील दोषामुळे उद्भवलेल्या समस्यांसाठी कंत्राटदार जबाबदार राहणार नाही; मात्र चुकीच्या बसविण्याच्या पद्धतीमुळे निर्माण झालेल्या दोषांची जबाबदारी कंत्राटदाराची राहील.</li>
+    </ol>
+  </section>
+
+  <section class="section keep-together">
+    <h2 class="section-title">13. करार समाप्ती, 14. वाद निवारण व 15. इतर अटी (General Terms)</h2>
+    <ol>
+      <li>अटींचे गंभीर उल्लंघन झाल्यास दुसऱ्या पक्षास लेखी सूचना देऊन दुरुस्तीची वाजवी संधी द्यावी; निराकरण न झाल्यास परस्पर चर्चेने करार समाप्त करून पूर्ण झालेल्या व मान्य कामाच्या मोजमापानुसार आणि आधी दिलेल्या पेमेंटचा हिशोब करून अंतिम रक्कम निश्चित केली जाईल.</li>
+      <li>करारासंबंधी वाद निर्माण झाल्यास प्रथम परस्पर चर्चेद्वारे तो सोडविण्याचा प्रयत्न करावा; तोडगा न निघाल्यास लागू भारतीय कायद्यानुसार सक्षम न्यायालयात दाद मागता येईल.</li>
+      <li>करारातील कोणताही बदल दोन्ही पक्षांच्या लेखी संमतीनेच वैध राहील व जोडलेले Annexures या कराराचा अविभाज्य भाग मानली जातील.</li>
+    </ol>
+  </section>
+
+  <section class="section keep-together">
+    <h2 class="section-title">ANNEXURE A – WORK SCOPE DETAILS</h2>
+    <p><strong>Project Name / Site:</strong> {{#if projectDetails.projectTitle}}{{projectDetails.projectTitle}}{{else if projectDetails.siteAddress}}{{projectDetails.siteAddress}}{{else}}__________________________________{{/if}}</p>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 8%;">Sr.</th>
+          <th>कामाचा प्रकार</th>
+          <th style="width: 24%;" class="center">समाविष्ट आहे का? (Yes / No)</th>
+          <th style="width: 28%;">विशेष सूचना</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="center">1</td><td>Floor Tiles</td><td class="center">{{#if categoryDetails.flags.floorTiles}}✓ Yes{{else}}No{{/if}}</td><td>&nbsp;</td></tr>
+        <tr><td class="center">2</td><td>Wall Tiles</td><td class="center">{{#if categoryDetails.flags.wallTiles}}✓ Yes{{else}}No{{/if}}</td><td>&nbsp;</td></tr>
+        <tr><td class="center">3</td><td>Skirting</td><td class="center">{{#if categoryDetails.flags.skirting}}✓ Yes{{else}}No{{/if}}</td><td>&nbsp;</td></tr>
+        <tr><td class="center">4</td><td>Terrace Tiling</td><td class="center">{{#if categoryDetails.flags.terraceTiling}}✓ Yes{{else}}No{{/if}}</td><td>&nbsp;</td></tr>
+        <tr><td class="center">5</td><td>Staircase Tiling</td><td class="center">{{#if categoryDetails.flags.staircaseTiling}}✓ Yes{{else}}No{{/if}}</td><td>&nbsp;</td></tr>
+        <tr><td class="center">6</td><td>Kitchen Platform Granite Fitting</td><td class="center">{{#if categoryDetails.flags.kitchenPlatformGranite}}✓ Yes{{else}}No{{/if}}</td><td>&nbsp;</td></tr>
+        <tr><td class="center">7</td><td>Zero Moulding</td><td class="center">{{#if categoryDetails.flags.zeroMoulding}}✓ Yes{{else}}No{{/if}}</td><td>&nbsp;</td></tr>
+        <tr><td class="center">8</td><td>Single Edge Moulding</td><td class="center">{{#if categoryDetails.flags.singleEdgeMoulding}}✓ Yes{{else}}No{{/if}}</td><td>&nbsp;</td></tr>
+        <tr><td class="center">9</td><td>Double Edge Moulding</td><td class="center">{{#if categoryDetails.flags.doubleEdgeMoulding}}✓ Yes{{else}}No{{/if}}</td><td>&nbsp;</td></tr>
+        <tr><td class="center">10</td><td>Staircase Granite Tread</td><td class="center">{{#if categoryDetails.flags.staircaseGraniteTread}}✓ Yes{{else}}No{{/if}}</td><td>&nbsp;</td></tr>
+        <tr><td class="center">11</td><td>Staircase Granite Riser</td><td class="center">{{#if categoryDetails.flags.staircaseGraniteRiser}}✓ Yes{{else}}No{{/if}}</td><td>&nbsp;</td></tr>
+        <tr><td class="center">12</td><td>Other Work</td><td class="center">{{#if categoryDetails.flags.otherWork}}✓ Yes{{else}}No{{/if}}</td><td>{{#if projectDetails.scopeNotes}}{{projectDetails.scopeNotes}}{{/if}}</td></tr>
+      </tbody>
+    </table>
+    <div class="blank-box">
+      <strong>अतिरिक्त सूचना / कामाच्या व्याप्तीबाबत तपशील:</strong>
+      {{#if projectDetails.scopeNotes}} {{projectDetails.scopeNotes}}{{else}} ___________________________________________________{{/if}}
+    </div>
+  </section>
+
+  <section class="section keep-together">
+    <h2 class="section-title">ANNEXURE B – RATE SCHEDULE (Labour Only)</h2>
+    <div class="note-box">
+      <strong>करारात निश्चित केलेला आधारभूत मजुरी दर:</strong> ₹ {{rate}} ({{rateUnitDisplay}}) &bull; वरील सर्व दर हे <strong>Labour Only</strong> स्वरूपाचे असून साहित्याचा खर्च मालकाकडून केला जाईल.
+    </div>
+    <h3 class="subsection-title">A. Tiling Work – Rate per Sq.ft. / {{rateUnitDisplay}}</h3>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 10%;">Sr. No.</th>
+          <th>कामाचा प्रकार</th>
+          <th style="width: 22%;">Unit</th>
+          <th style="width: 24%;">मजुरी दर (₹)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="center">1</td><td>Floor Tiles</td><td>Sq.ft.</td><td>₹ ______</td></tr>
+        <tr><td class="center">2</td><td>Wall Tiles</td><td>Sq.ft.</td><td>₹ ______</td></tr>
+        <tr><td class="center">3</td><td>Skirting</td><td>Sq.ft.</td><td>₹ ______</td></tr>
+        <tr><td class="center">4</td><td>Terrace Tiling</td><td>Sq.ft.</td><td>₹ ______</td></tr>
+        <tr><td class="center">5</td><td>Staircase Tiling</td><td>Sq.ft.</td><td>₹ ______</td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="subsection-title">B. Granite Work</h3>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 10%;">Sr. No.</th>
+          <th>कामाचा प्रकार</th>
+          <th style="width: 22%;">Unit</th>
+          <th style="width: 24%;">मजुरी दर (₹)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="center">1</td><td>Kitchen Platform Granite Fitting</td><td>Running Ft.</td><td>₹ ______</td></tr>
+        <tr><td class="center">2</td><td>Zero Moulding</td><td>Running Ft.</td><td>₹ ______</td></tr>
+        <tr><td class="center">3</td><td>Single Edge Moulding</td><td>Running Ft.</td><td>₹ ______</td></tr>
+        <tr><td class="center">4</td><td>Double Edge Moulding</td><td>Running Ft.</td><td>₹ ______</td></tr>
+        <tr><td class="center">5</td><td>Staircase Granite Tread</td><td>Sq.ft.</td><td>₹ ______</td></tr>
+        <tr><td class="center">6</td><td>Staircase Granite Riser</td><td>Sq.ft.</td><td>₹ ______</td></tr>
+      </tbody>
+    </table>
+    <div class="blank-box">
+      <strong>विशेष सूचना / साहित्याबाबत अटी:</strong> ___________________________________________________
+    </div>
+  </section>
+
+  <section class="section keep-together">
+    <h2 class="section-title">ANNEXURE C – MEASUREMENT REGISTER (मोजमाप नोंदवही)</h2>
+    <table class="data-table extra-lines">
+      <thead>
+        <tr>
+          <th style="width: 14%;">दिनांक</th>
+          <th>कामाचा प्रकार / ठिकाण</th>
+          <th style="width: 24%;">लांबी &times; रुंदी / संख्या</th>
+          <th style="width: 16%;">एकूण मोजमाप</th>
+          <th style="width: 20%;">स्वाक्षरी</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+        <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+        <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+        <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  {{> tradeClosingFooter
+      contractorSignatureHeading="द्वितीय पक्ष – टाईल्स कंत्राटदार (TILING CONTRACTOR)"
+      docItem1="उपलब्ध असल्यास टाईल्स / ग्रॅनाइट लेआउट किंवा ड्रॉइंग."
+      docItem2="Annexure A – कामाच्या व्याप्तीचा तपशील (Work Scope Details)."
+      docItem3="Annexure B – मजुरी दरपत्रक (Rate Schedule)."
+      docItem4="Annexure C – संयुक्त मोजमाप नोंदवही (Measurement Register)."
+      docItem5="आवश्यक असल्यास इतर लेखी संमतीपत्रे."}}
+</body>
+</html>

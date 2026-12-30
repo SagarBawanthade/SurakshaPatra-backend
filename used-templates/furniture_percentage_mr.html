@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <title>फर्निचर कामाचा करारनामा (Percentage Basis) - {{contractNumber}}</title>
+{{> contractStyles}}
+{{> tradeStyles}}
+</head>
+<body>
+  {{> tradeHeaderAndParties
+      agreementTitle="फर्निचर कामाचा करारनामा"
+      agreementSubtitle="FURNITURE WORK AGREEMENT – LABOUR ONLY, PERCENTAGE BASIS"
+      tradeAgreementLabel="फर्निचर कामाचा (Furniture Carpentry Work)"
+      contractorHeading="द्वितीय पक्ष – फर्निचर ठेकेदार (FURNITURE CONTRACTOR)"
+      contractorShortRole="फर्निचर ठेकेदार"
+      workDisplayLabel="Furniture (फर्निचर काम)"
+      drawingLabel="फर्निचर डिझाइन / ड्रॉइंग उपलब्ध (होय / नाही)"
+      showContractorLicense=true}}
+
+  {{> tradeScopeTable}}
+
+  <section class="section keep-together">
+    <h2 class="section-title">4. कामाचे स्वरूप (Scope of Work)</h2>
+    <p>
+      हा करार <strong>{{contractType}} – Percentage Basis</strong> स्वरूपाचा असून कंत्राटदाराने मालकाच्या सूचनेनुसार व मान्य केलेल्या Design / Drawing नुसार खालील फर्निचर कामे पूर्ण करावयाची आहेत (विस्तृत मापे व डिझाइन Annexure A मध्ये नमूद आहेत):
+    </p>
+    <ul>
+      {{#if categoryDetails.flags.modularKitchen}}<li>Kitchen Furniture / Modular Kitchen</li>{{/if}}
+      {{#if categoryDetails.flags.wardrobe}}<li>Wardrobe / कपाट</li>{{/if}}
+      {{#if categoryDetails.flags.tvUnit}}<li>TV Unit</li>{{/if}}
+      {{#if categoryDetails.flags.bedStorageBed}}<li>Bed / Storage Bed</li>{{/if}}
+      {{#if categoryDetails.flags.shoeRack}}<li>Shoe Rack</li>{{/if}}
+      {{#if categoryDetails.flags.dressingUnit}}<li>Dressing Unit</li>{{/if}}
+      {{#if categoryDetails.flags.studyOfficeTable}}<li>Study Table / Office Furniture</li>{{/if}}
+      {{#if categoryDetails.flags.loftStorage}}<li>Loft / Storage Units</li>{{/if}}
+      {{#if categoryDetails.flags.otherFurnitureWork}}<li>अन्य फर्निचर काम: {{#if projectDetails.scopeNotes}}{{projectDetails.scopeNotes}}{{else}}_______________________{{/if}}</li>{{/if}}
+    </ul>
+  </section>
+
+  <section class="section keep-together">
+    <h2 class="section-title">5. साहित्याची जबाबदारी (Material Responsibility)</h2>
+    <ol>
+      <li>फर्निचर कामासाठी आवश्यक असलेले सर्व मुख्य साहित्य मालक स्वतः खरेदी करून उपलब्ध करून देईल (Plywood, MDF, HDHMR, Laminate, Veneer, Hardware, Hinges, Channels, Handles, Adhesive, Screws, Edge Banding व इतर आवश्यक साहित्य).</li>
+      <li>साहित्याचा Brand, Grade, Thickness, Colour व Quality याबाबत मालकाने मंजुरी द्यावी; कंत्राटदाराने आवश्यक साहित्याची यादी व अंदाजे प्रमाण मालकाला आधी कळवावे.</li>
+      <li>मालकाने उपलब्ध करून दिलेल्या साहित्याचा योग्य वापर करणे व अनावश्यक नुकसान टाळणे ही कंत्राटदाराची जबाबदारी असेल; निष्काळजीपणामुळे साहित्याचे नुकसान झाल्यास त्याची भरपाई कंत्राटदाराने करावी.</li>
+      <li>साहित्य कमी पडल्यास किंवा अतिरिक्त साहित्याची गरज असल्यास कंत्राटदाराने मालकाची पूर्वपरवानगी घ्यावी.</li>
+    </ol>
+  </section>
+
+  <section class="section keep-together">
+    <h2 class="section-title">6. मजुरी व साधनांची जबाबदारी (Labour &amp; Tools Responsibility)</h2>
+    <ol>
+      <li>फर्निचर कामासाठी आवश्यक असलेली सर्व मजुरी, कारागीर व कामगार कंत्राटदाराने उपलब्ध करून द्यावेत.</li>
+      <li>Cutting, Drilling, Assembly, Installation, Fitting व Finishing साठी लागणारी सामान्य व आवश्यक Tools / Equipment कंत्राटदाराने स्वतः आणावीत.</li>
+      <li>कामगारांचे वेतन, देखरेख व त्यांच्या कामाशी संबंधित जबाबदारी तसेच कामाची गुणवत्ता, अचूक मापे, योग्य Fitting व Finishing राखण्याची जबाबदारी कंत्राटदाराची असेल.</li>
+      <li>कामाच्या ठिकाणी स्वच्छता राखणे व काम पूर्ण झाल्यानंतर उरलेला कचरा व्यवस्थित बाजूला करणे कंत्राटदाराने करावे.</li>
+    </ol>
+  </section>
+
+  <section class="section keep-together">
+    <h2 class="section-title">7. मजुरीचे मानधन (Labour Charges – Percentage Basis)</h2>
+    <ol>
+      <li>या करारानुसार कंत्राटदाराचे मजुरी मानधन हे फर्निचर कामासाठी वापरलेल्या व मालकाने खरेदी केलेल्या पात्र साहित्याच्या प्रत्यक्ष खरेदी किमतीच्या ठरलेल्या टक्केवारीनुसार निश्चित केले जाईल.</li>
+      <li>मान्य केलेली मजुरीची टक्केवारी – कंत्राटदाराचे Labour Charges: <strong>{{rate}}%</strong></li>
+      <li>मजुरीचे मानधन खालील सूत्रानुसार मोजले जाईल:
+        <div class="note-box">
+          <strong>एकूण मजुरी = पात्र साहित्याची प्रत्यक्ष खरेदी किंमत &times; मान्य टक्केवारी ({{rate}}%) &divide; 100</strong>
+        </div>
+      </li>
+      <li>साहित्याच्या खरेदी किमतीसाठी मालकाने दिलेली Bills / Invoices किंवा दोन्ही पक्षांनी मान्य केलेली खरेदी नोंद ग्राह्य धरली जाईल; त्यामध्ये फक्त या करारातील फर्निचर कामासाठी प्रत्यक्ष वापरलेले व दोन्ही पक्षांनी मान्य केलेले साहित्य समाविष्ट असेल.</li>
+      <li>वाहतूक, GST, अतिरिक्त Hardware, बाहेरील काम किंवा इतर खर्च मजुरीच्या टक्केवारीत समाविष्ट आहेत की स्वतंत्र, हे Annexure B मध्ये स्पष्ट नमूद केले आहे.</li>
+      <li>साहित्याचा अपव्यय, चुकीची खरेदी किंवा कंत्राटदाराच्या चुकीमुळे झालेला अतिरिक्त खर्च मजुरीच्या गणनेत समाविष्ट केला जाणार नाही; व्याप्तीबाहेरील अतिरिक्त कामासाठी लेखी संमती आवश्यक असेल.</li>
+    </ol>
+  </section>
+
+  <section class="section keep-together">
+    <h2 class="section-title">8. मोजमाप व कामाची नोंद आणि 9. पेमेंट अटी (Measurement &amp; Payment Terms)</h2>
+    <ol>
+      <li>प्रत्येक फर्निचर युनिटचे माप, प्रकार व कामाची स्थिती तसेच वापरलेल्या साहित्याची खरेदी व टप्प्यांची नोंद ठेवावी; कोणत्याही खर्चाबाबत मतभेद झाल्यास संबंधित Bill / Invoice व परस्पर संमतीने पडताळणी केली जाईल.</li>
+      <li>कंत्राटदाराला देय असलेले मजुरीचे मानधन मान्य टक्केवारीनुसार (<strong>{{rate}}%</strong>) व कामाच्या प्रगतीनुसार खालील टप्प्यांत दिले जाईल:
+        <br />काम सुरू करताना: ______% &bull; कामाच्या मध्यवर्ती टप्प्यावर: ______% &bull; काम पूर्ण झाल्यानंतर: ______% &bull; अंतिम तपासणी व समाधानानंतर: ______%
+      </li>
+      <li>अंतिम पेमेंट करण्यापूर्वी कामाची गुणवत्ता, Fitting व Finishing तपासली जाईल व कंत्राटदाराने सादर केलेल्या अंतिम हिशोबाची पडताळणी करून मालकाने मान्य रक्कम अदा करावी.</li>
+    </ol>
+  </section>
+
+  <section class="section keep-together">
+    <h2 class="section-title">10. डिझाइन व बदल आणि 11. कामाची गुणवत्ता (Design, Changes &amp; Quality)</h2>
+    <ol>
+      <li>काम सुरू करण्यापूर्वी मालकाने Furniture Design, Drawing, Colour व Finish मंजूर करावे; मंजूर डिझाइनमध्ये बदल करायचा असल्यास मालकाने लेखी सूचना द्यावी व कंत्राटदाराने स्वतःहून बदल करू नये. बदलामुळे अतिरिक्त मजुरी, साहित्य किंवा वेळ लागणार असल्यास दोन्ही पक्षांनी आधी संमती द्यावी.</li>
+      <li>सर्व काम अचूक मापानुसार व मंजूर डिझाइनप्रमाणे करावे; Doors, Drawers, Hinges, Channels व इतर Hardware Fitting तसेच Laminate / Veneer Finish व Edge Banding समाधानकारक असावे.</li>
+      <li>कंत्राटदाराच्या चुकीमुळे निर्माण झालेल्या त्रुटी कंत्राटदाराने स्वतःच्या मजुरी खर्चाने दुरुस्त कराव्यात; मालकाने दिलेल्या निकृष्ट साहित्यामुळे उद्भवलेल्या समस्या कंत्राटदाराने मालकाच्या निदर्शनास आणून द्याव्यात.</li>
+    </ol>
+  </section>
+
+  <section class="section keep-together">
+    <h2 class="section-title">12. वेळेचे नियोजन, 13. सुरक्षितता व नुकसान आणि 14. अतिरिक्त काम व कराराबाहेरील बाबी</h2>
+    <ol>
+      <li>कंत्राटदाराने मान्य वेळापत्रकानुसार काम पूर्ण करावे; साहित्य उपलब्ध नसणे किंवा डिझाइन मंजुरीस विलंब झाल्यास दोन्ही पक्षांनी नवीन वेळापत्रक निश्चित करावे.</li>
+      <li>कामगारांच्या सुरक्षिततेची जबाबदारी कंत्राटदाराची असेल व त्याच्या निष्काळजीपणामुळे मालमत्तेचे नुकसान झाल्यास दुरुस्ती किंवा भरपाई कंत्राटदाराने करावी; मालकाने जागा, वीज व प्रवेशाची सुविधा उपलब्ध करून द्यावी.</li>
+      <li>करारातील व्याप्तीबाहेरील कामासाठी स्वतंत्र लेखी मंजुरी आवश्यक असेल. Electrical, Plumbing, Civil Alteration, Wall Repair व Painting यांसारखी कामे स्वतंत्रपणे नमूद नसल्यास या करारात समाविष्ट समजली जाणार नाहीत.</li>
+    </ol>
+  </section>
+
+  <section class="section keep-together">
+    <h2 class="section-title">15. करार रद्द करणे (Termination) व 16. वाद निवारण (Dispute Resolution)</h2>
+    <ol>
+      <li>कोणत्याही पक्षाकडून अटींचे उल्लंघन झाल्यास दुसऱ्या पक्षास लेखी सूचना देऊन दुरुस्तीची संधी द्यावी; दुरुस्त न झाल्यास संमतीने किंवा कायद्यानुसार करार समाप्त करून पूर्ण झालेल्या कामाचा व प्रत्यक्ष वापरलेल्या पात्र साहित्याचा हिशोब केला जाईल.</li>
+      <li>करारासंबंधी कोणताही वाद उद्भवल्यास दोन्ही पक्षांनी प्रथम परस्पर चर्चेद्वारे तो सोडविण्याचा प्रयत्न करावा; तसे न झाल्यास लागू कायद्यानुसार योग्य कार्यवाही करता येईल.</li>
+    </ol>
+  </section>
+
+  <section class="section keep-together">
+    <h2 class="section-title">ANNEXURE A – कामाच्या व्याप्तीचा तपशील (Work Scope)</h2>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 8%;">क्र.</th>
+          <th>फर्निचरचा प्रकार</th>
+          <th style="width: 24%;" class="center">समाविष्ट आहे? (होय/नाही)</th>
+          <th style="width: 30%;">माप / तपशील</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="center">1</td><td>Modular Kitchen</td><td class="center">{{#if categoryDetails.flags.modularKitchen}}✓ होय{{else}}नाही{{/if}}</td><td>&nbsp;</td></tr>
+        <tr><td class="center">2</td><td>Wardrobe / कपाट</td><td class="center">{{#if categoryDetails.flags.wardrobe}}✓ होय{{else}}नाही{{/if}}</td><td>&nbsp;</td></tr>
+        <tr><td class="center">3</td><td>TV Unit</td><td class="center">{{#if categoryDetails.flags.tvUnit}}✓ होय{{else}}नाही{{/if}}</td><td>&nbsp;</td></tr>
+        <tr><td class="center">4</td><td>Bed / Storage Bed</td><td class="center">{{#if categoryDetails.flags.bedStorageBed}}✓ होय{{else}}नाही{{/if}}</td><td>&nbsp;</td></tr>
+        <tr><td class="center">5</td><td>Shoe Rack</td><td class="center">{{#if categoryDetails.flags.shoeRack}}✓ होय{{else}}नाही{{/if}}</td><td>&nbsp;</td></tr>
+        <tr><td class="center">6</td><td>Dressing Unit</td><td class="center">{{#if categoryDetails.flags.dressingUnit}}✓ होय{{else}}नाही{{/if}}</td><td>&nbsp;</td></tr>
+        <tr><td class="center">7</td><td>Study / Office Table</td><td class="center">{{#if categoryDetails.flags.studyOfficeTable}}✓ होय{{else}}नाही{{/if}}</td><td>&nbsp;</td></tr>
+        <tr><td class="center">8</td><td>Loft / Storage</td><td class="center">{{#if categoryDetails.flags.loftStorage}}✓ होय{{else}}नाही{{/if}}</td><td>&nbsp;</td></tr>
+        <tr><td class="center">9</td><td>इतर काम</td><td class="center">{{#if categoryDetails.flags.otherFurnitureWork}}✓ होय{{else}}नाही{{/if}}</td><td>{{#if projectDetails.scopeNotes}}{{projectDetails.scopeNotes}}{{/if}}</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section keep-together">
+    <h2 class="section-title">ANNEXURE B – मजुरीची टक्केवारी व खर्चाचा तपशील</h2>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 44%;">तपशील</th>
+          <th>मान्य अट</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Labour Charges (मान्य मजुरी टक्केवारी)</td><td><strong>{{rate}}%</strong></td></tr>
+        <tr><td>गणनेचा आधार</td><td>पात्र साहित्याची प्रत्यक्ष खरेदी किंमत (Bills / Invoices नुसार)</td></tr>
+        <tr><td>वाहतूक खर्च</td><td>समाविष्ट / स्वतंत्र</td></tr>
+        <tr><td>GST / कर</td><td>समाविष्ट / स्वतंत्र</td></tr>
+        <tr><td>अतिरिक्त Hardware</td><td>समाविष्ट / स्वतंत्र</td></tr>
+        <tr><td>इतर खर्च</td><td>__________________</td></tr>
+        <tr><td>पेमेंट पद्धत</td><td>Cash / UPI / Bank Transfer</td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="subsection-title">उदाहरणार्थ गणना (Illustrative Calculation):</h3>
+    <table class="data-table">
+      <tbody>
+        <tr><td>पात्र साहित्याची प्रत्यक्ष खरेदी किंमत (उदा.)</td><td style="width: 34%;">₹ 1,00,000</td></tr>
+        <tr><td>उदाहरणातील मजुरी टक्केवारी (करारात मान्य: <strong>{{rate}}%</strong>)</td><td>20%</td></tr>
+        <tr><td>कंत्राटदाराचे मजुरी मानधन (उदाहरणार्थ)</td><td>₹ 20,000</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section keep-together">
+    <h2 class="section-title">ANNEXURE C – साहित्याचे तपशील (Material Specifications)</h2>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 8%;">क्र.</th>
+          <th>साहित्य</th>
+          <th style="width: 24%;">Brand / Grade</th>
+          <th style="width: 22%;">Thickness / Size</th>
+          <th style="width: 24%;">मंजूर तपशील</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="center">1</td><td>Plywood / MDF / HDHMR</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+        <tr><td class="center">2</td><td>Laminate / Veneer</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+        <tr><td class="center">3</td><td>Hinges / Channels</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+        <tr><td class="center">4</td><td>Handles / Accessories</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+        <tr><td class="center">5</td><td>Adhesive / Screws</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+        <tr><td class="center">6</td><td>इतर साहित्य</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  {{> tradeClosingFooter
+      contractorSignatureHeading="द्वितीय पक्ष – फर्निचर ठेकेदार (FURNITURE CONTRACTOR)"
+      docItem1="उपलब्ध असल्यास Furniture Design / Drawing."
+      docItem2="Annexure A – फर्निचर कामाच्या व्याप्तीचा तपशील."
+      docItem3="Annexure B – मान्य केलेली मजुरी टक्केवारी (Percentage) व खर्चाची गणना."
+      docItem4="Annexure C – साहित्याचे Brand, Grade व Specifications."
+      docItem5="आवश्यक असल्यास इतर लेखी संमतीपत्रे."}}
+</body>
+</html>

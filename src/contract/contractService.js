@@ -14,17 +14,30 @@ function formatInrValue(rawRate) {
 }
 
 export function buildDocumentCaption(contractNumber, validated) {
+  const isPercentage = validated.measurementType === 'Percentage';
   const pricingLabel =
-    validated.measurementType === 'Lumpsum' ? 'Lump Sum' : validated.measurementType || 'Standard';
+    validated.measurementType === 'Lumpsum'
+      ? 'Lump Sum'
+      : isPercentage
+        ? 'Percentage Basis'
+        : validated.measurementType || 'Standard';
   const categoryLine = validated.contractType
     ? `${validated.workType} (${validated.contractType} – ${pricingLabel})`
     : validated.workType;
 
   const rateLabel =
-    validated.measurementType === 'Lumpsum' ? 'Total Contract Value' : 'Agreed Rate';
-  const formattedRate = formatInrValue(validated.rate);
+    validated.measurementType === 'Lumpsum'
+      ? 'Total Contract Value'
+      : isPercentage
+        ? 'Agreed Labour %'
+        : 'Agreed Rate';
+  const formattedRate = isPercentage
+    ? `${String(validated.rate || '').replace(/%+/g, '').trim()}%`
+    : `₹ ${formatInrValue(validated.rate)}`;
   const unitSuffix =
-    validated.rateUnit && validated.measurementType !== 'Lumpsum' ? ` (${validated.rateUnit})` : '';
+    !isPercentage && validated.rateUnit && validated.measurementType !== 'Lumpsum'
+      ? ` (${validated.rateUnit})`
+      : '';
 
   const lines = [
     '✅ *Suraksha Patra Construction Contract Ready*',
@@ -42,7 +55,7 @@ export function buildDocumentCaption(contractNumber, validated) {
   lines.push(
     `• *Owner:* ${validated.ownerDetails?.name || '—'}`,
     `• *Contractor:* ${validated.contractorDetails?.name || '—'}`,
-    `• *${rateLabel}:* ₹ ${formattedRate}${unitSuffix}`,
+    `• *${rateLabel}:* ${formattedRate}${unitSuffix}`,
     '',
     '📄 Print-ready A4 PDF formatted for Indian non-judicial stamp paper (Page 1 margin) with a dedicated final signature page.',
   );

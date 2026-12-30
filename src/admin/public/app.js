@@ -10,6 +10,7 @@ const state = {
   campaigns: [],
   activeContract: null,
   activeWorkflow: null,
+  inFlightRequests: 0,
 };
 
 function $(id) {
@@ -33,6 +34,15 @@ function formatInr(raw) {
   return raw ? `₹ ${raw}` : '—';
 }
 
+function formatContractRateDisplay(contract) {
+  const mType = contract.measurementType || contract.measurement_type || '';
+  if (mType === 'Percentage') {
+    const cleaned = String(contract.rate || '').replace(/%+/g, '').trim();
+    return cleaned ? `${cleaned}%` : '—';
+  }
+  return formatInr(contract.rate);
+}
+
 function formatDate(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
@@ -48,16 +58,39 @@ function debounce(fn, waitMs = 250) {
   };
 }
 
+function beginProgress() {
+  state.inFlightRequests += 1;
+  $('topProgressBar')?.classList.remove('hidden');
+}
+
+function endProgress() {
+  state.inFlightRequests = Math.max(0, state.inFlightRequests - 1);
+  if (state.inFlightRequests === 0) {
+    $('topProgressBar')?.classList.add('hidden');
+  }
+}
+
 async function withBusy(btn, busyLabel, task) {
   if (!btn) return task();
-  const prevText = btn.textContent;
+  const labelEl = btn.querySelector('.btn-label') || btn;
+  const prevText = labelEl.textContent;
+  const spinner = document.createElement('span');
+  spinner.className = 'btn-spinner';
+  spinner.setAttribute('aria-hidden', 'true');
+
+  const existingIco = btn.querySelector('svg');
+  if (existingIco) existingIco.classList.add('hidden');
+  btn.prepend(spinner);
   btn.disabled = true;
-  btn.textContent = busyLabel;
+  labelEl.textContent = busyLabel;
+
   try {
     return await task();
   } finally {
+    spinner.remove();
+    if (existingIco) existingIco.classList.remove('hidden');
     btn.disabled = false;
-    btn.textContent = prevText;
+    labelEl.textContent = prevText;
   }
 }
 
@@ -65,29 +98,42 @@ function showToast(message, type = 'info') {
   const container = $('toastContainer');
   const el = document.createElement('div');
   el.className = `toast ${type}`;
-  el.textContent = message;
+
+  const iconSvg =
+    type === 'success'
+      ? '<svg class="ico" viewBox="0 0 20 20" fill="none"><path d="M4.5 10.5 8.2 14l7.3-7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      : type === 'error'
+        ? '<svg class="ico" viewBox="0 0 20 20" fill="none"><path d="M10 6.5v4.2M10 13.5h.01M10 2.8 2.5 16.2h15L10 2.8Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        : '<svg class="ico" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.6"/><path d="M10 9v4.5M10 6.5h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+
+  el.innerHTML = `${iconSvg}<span>${escapeHtml(message)}</span>`;
   container.appendChild(el);
   setTimeout(() => el.remove(), 4000);
 }
 
 async function apiFetch(url, options = {}) {
-  const opts = {
-    credentials: 'same-origin',
-    headers: {
-      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-      ...(options.headers || {}),
-    },
-    ...options,
-  };
-  const res = await fetch(url, opts);
-  const contentType = res.headers.get('content-type') || '';
-  const data = contentType.includes('application/json') ? await res.json() : await res.text();
-  if (!res.ok) {
-    if (res.status === 401) showLoginView();
-    const errMsg = typeof data === 'object' ? data?.message || data?.error : data;
-    throw new Error(errMsg || `Request failed (${res.status})`);
+  beginProgress();
+  try {
+    const opts = {
+      credentials: 'same-origin',
+      headers: {
+        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(options.headers || {}),
+      },
+      ...options,
+    };
+    const res = await fetch(url, opts);
+    const contentType = res.headers.get('content-type') || '';
+    const data = contentType.includes('application/json') ? await res.json() : await res.text();
+    if (!res.ok) {
+      if (res.status === 401) showLoginView();
+      const errMsg = typeof data === 'object' ? data?.message || data?.error : data;
+      throw new Error(errMsg || `Request failed (${res.status})`);
+    }
+    return data;
+  } finally {
+    endProgress();
   }
-  return data;
 }
 
 function showLoginView() {
@@ -210,7 +256,7 @@ function renderContractsTable() {
             <div class="cell-sub">${escapeHtml(contractor.company || contractor.phone || '')}</div>
           </td>
           <td>
-            <div class="cell-main">${escapeHtml(formatInr(c.rate))}</div>
+            <div class="cell-main">${escapeHtml(formatContractRateDisplay(c))}</div>
             <div class="cell-sub">${escapeHtml(c.rateUnit || c.rate_unit || '')}</div>
           </td>
           <td>
@@ -320,20 +366,12 @@ function renderCivilRatesEditor(contract) {
 
   const fields = [];
   if (sub.hasSubstructure) {
-    fields.push({
-      id: 'substructureRate',
-      label: 'Substructure Rate (₹)',
-      value: sub.substructureRate || '',
-    });
+    fields.push({ id: 'substructureRate', label: 'Substructure Rate (₹)', value: sub.substructureRate || '' });
   }
   if (sub.hasSuperstructure) {
     if (Array.isArray(sub.floorRates) && sub.floorRates.length > 0) {
       for (const fl of sub.floorRates) {
-        fields.push({
-          id: `floor:${fl.key}`,
-          label: `${fl.label} (₹)`,
-          value: fl.rate || '',
-        });
+        fields.push({ id: `floor:${fl.key}`, label: `${fl.label} (₹)`, value: fl.rate || '' });
       }
     } else {
       fields.push({
@@ -344,11 +382,7 @@ function renderCivilRatesEditor(contract) {
     }
   }
   if (sub.hasCompoundWall) {
-    fields.push({
-      id: 'compoundWallRate',
-      label: 'Compound Wall Rate (₹)',
-      value: sub.compoundWallRate || '',
-    });
+    fields.push({ id: 'compoundWallRate', label: 'Compound Wall Rate (₹)', value: sub.compoundWallRate || '' });
   }
 
   if (!fields.length) {
@@ -494,7 +528,12 @@ async function openContractDrawer(contractNumber) {
 function refreshDrawerPdfPreview(contract) {
   const cn = encodeURIComponent(contract.contractNumber || contract.contract_number);
   const cacheBust = Date.now();
-  $('drawerPdfFrame').src = `/api/admin/contracts/${cn}/pdf?v=${cacheBust}`;
+  const frame = $('drawerPdfFrame');
+  const overlay = $('pdfLoadingOverlay');
+
+  overlay?.classList.remove('hidden');
+  frame.onload = () => overlay?.classList.add('hidden');
+  frame.src = `/api/admin/contracts/${cn}/pdf?v=${cacheBust}`;
   $('drawerDownloadPdfBtn').href = `/api/admin/contracts/${cn}/pdf?download=1&v=${cacheBust}`;
 
   const storageType = contract.pdf?.storage || contract.pdf_storage || 'local';
@@ -803,7 +842,7 @@ function switchTab(tabName) {
     panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
   });
   const titles = {
-    contracts: ['Contracts Overview', 'View, edit, update contract PDFs, and track deliveries in one place'],
+    contracts: ['Contracts Overview', 'View, edit, update contract PDFs, and track deliveries in real time'],
     workflows: ['Workflow Funnel', 'Full WhatsApp Flow journey, triggers, drafts, and delivery receipts'],
     marketing: ['WhatsApp Marketing', 'Send Meta-approved template campaigns to customers & leads'],
     exports: ['Exports & Google Sheets', 'Export CSV/Excel files or sync directly to Google Sheets'],
@@ -858,11 +897,15 @@ document.querySelectorAll('.subtab').forEach((btn) => {
   btn.addEventListener('click', () => switchSubtab(btn.dataset.subtab));
 });
 
-$('refreshAllBtn').addEventListener('click', () =>
-  withBusy($('refreshAllBtn'), 'Refreshing...', () =>
-    loadAllData().then(() => showToast('Refreshed', 'success')),
-  ),
-);
+$('refreshAllBtn').addEventListener('click', () => {
+  const ico = $('refreshAllBtn').querySelector('.js-refresh-ico');
+  ico?.classList.add('spin-active');
+  return withBusy($('refreshAllBtn'), 'Refreshing...', () =>
+    loadAllData()
+      .then(() => showToast('Refreshed all data', 'success'))
+      .finally(() => ico?.classList.remove('spin-active')),
+  );
+});
 
 $('contractSearch').addEventListener('input', debounce(loadContracts, 250));
 $('filterWorkType').addEventListener('change', loadContracts);
@@ -946,7 +989,9 @@ $('campTextBody').addEventListener('input', updateWhatsAppPreview);
 $('campCustomPhones').addEventListener('input', updateSelectedAudienceCount);
 
 $('syncTemplatesBtn').addEventListener('click', fetchMetaTemplates);
-$('refreshCampaignsBtn').addEventListener('click', loadMarketingCampaigns);
+$('refreshCampaignsBtn').addEventListener('click', () =>
+  withBusy($('refreshCampaignsBtn'), 'Refreshing...', loadMarketingCampaigns),
+);
 $('audienceWorkFilter').addEventListener('change', loadMarketingContacts);
 $('selectAllContactsBtn').addEventListener('click', () => {
   document.querySelectorAll('.js-contact-check:not(:disabled)').forEach((c) => {

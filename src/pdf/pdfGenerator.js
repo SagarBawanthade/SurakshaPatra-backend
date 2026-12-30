@@ -109,6 +109,7 @@ export class PdfGenerator {
       rateUnitDisplay: contractData.rateUnit || contractData.measurementType || '',
       isLumpsum: measurementNorm === 'lumpsum',
       isPerUnit: measurementNorm === 'per unit',
+      isPercentage: measurementNorm === 'percentage',
       isLabourOnly: contractTypeNorm === 'labour only',
       isLabourWithMaterial: contractTypeNorm === 'labour + material',
       generatedDate,

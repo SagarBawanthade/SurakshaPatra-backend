@@ -113,6 +113,15 @@ export class AdminService {
       const rawRate = cleanStr(patch.rate);
       if (nextMeasurementType === 'Lumpsum') {
         updates.rate = validatePositiveNumeric(rawRate, 'Contract amount');
+      } else if (nextMeasurementType === 'Per Unit') {
+        updates.rate = validatePositiveNumeric(rawRate, 'Per-unit rate');
+      } else if (nextMeasurementType === 'Percentage') {
+        const cleanedPct = rawRate.replace(/%+/g, '').trim();
+        const pctNum = Number(cleanedPct);
+        if (!cleanedPct || Number.isNaN(pctNum) || !Number.isFinite(pctNum) || pctNum <= 0 || pctNum > 100) {
+          throw new ValidationError('Labour percentage must be a number between 0 and 100');
+        }
+        updates.rate = cleanedPct;
       } else if (!rawRate) {
         throw new ValidationError('Rate cannot be empty');
       } else {
@@ -120,7 +129,11 @@ export class AdminService {
       }
     }
 
-    if (patch.rateUnit !== undefined) updates.rateUnit = cleanStr(patch.rateUnit) || null;
+    if (patch.rateUnit !== undefined) {
+      updates.rateUnit = cleanStr(patch.rateUnit) || (nextMeasurementType === 'Percentage' ? '%' : null);
+    } else if (nextMeasurementType === 'Percentage' && !existing.rateUnit) {
+      updates.rateUnit = '%';
+    }
     if (patch.ownerDetails !== undefined) updates.ownerDetails = mergedOwner;
     if (patch.contractorDetails !== undefined) updates.contractorDetails = mergedContractor;
     if (patch.projectDetails !== undefined) {

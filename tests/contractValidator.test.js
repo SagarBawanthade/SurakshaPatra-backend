@@ -157,14 +157,7 @@ describe('contractValidator', () => {
       ValidationError,
     );
 
-    for (const disabledType of [
-      'Turnkey',
-      'Tiling',
-      'Furniture',
-      'POP',
-      'Glass and Windows',
-      'Waterproofing',
-    ]) {
+    for (const disabledType of ['Turnkey', 'Glass and Windows']) {
       assert.throws(
         () =>
           validateFlowSubmission({
@@ -423,9 +416,17 @@ describe('contractValidator', () => {
     const contractRadio = contractScreen.layout.children.find(
       (c) => c.type === 'RadioButtonsGroup',
     );
+    const popContractRadio = contractScreen.layout.children.find(
+      (c) => c.type === 'RadioButtonsGroup' && c.name === 'pop_contract_type',
+    );
     assert.deepEqual(
       contractRadio['data-source'].map((o) => o.id),
       CATEGORY_CONFIGS.Civil.contractTypes,
+    );
+    assert.ok(popContractRadio, 'CONTRACT_TYPE_SELECTION must have pop_contract_type');
+    assert.deepEqual(
+      popContractRadio['data-source'].map((o) => o.id),
+      CATEGORY_CONFIGS.POP.contractTypes,
     );
 
     const measurementScreen = flowJson.screens.find((s) => s.id === 'MEASUREMENT_TYPE_SELECTION');
@@ -435,9 +436,17 @@ describe('contractValidator', () => {
     const tradeMeasureRadio = measurementScreen.layout.children.find(
       (c) => c.type === 'RadioButtonsGroup' && c.name === 'trade_measurement',
     );
+    const unitTradeMeasureRadio = measurementScreen.layout.children.find(
+      (c) => c.type === 'RadioButtonsGroup' && c.name === 'unit_trade_measurement',
+    );
+    const pctTradeMeasureRadio = measurementScreen.layout.children.find(
+      (c) => c.type === 'RadioButtonsGroup' && c.name === 'percentage_trade_measurement',
+    );
     const measurementFooter = measurementScreen.layout.children.find((c) => c.type === 'Footer');
     assert.ok(civilMeasureRadio, 'MEASUREMENT_TYPE_SELECTION must have civil_measurement');
     assert.ok(tradeMeasureRadio, 'MEASUREMENT_TYPE_SELECTION must have trade_measurement');
+    assert.ok(unitTradeMeasureRadio, 'MEASUREMENT_TYPE_SELECTION must have unit_trade_measurement');
+    assert.ok(pctTradeMeasureRadio, 'MEASUREMENT_TYPE_SELECTION must have percentage_trade_measurement');
     assert.deepEqual(
       civilMeasureRadio['data-source'].map((o) => o.id),
       LAUNCH_MEASUREMENT_TYPES,
@@ -445,6 +454,14 @@ describe('contractValidator', () => {
     assert.deepEqual(
       tradeMeasureRadio['data-source'].map((o) => o.id),
       ['Lumpsum'],
+    );
+    assert.deepEqual(
+      unitTradeMeasureRadio['data-source'].map((o) => o.id),
+      ['Per Unit'],
+    );
+    assert.deepEqual(
+      pctTradeMeasureRadio['data-source'].map((o) => o.id),
+      ['Percentage'],
     );
     assert.equal(measurementFooter['on-click-action'].next.name, 'WORK_SCOPE');
 
@@ -457,12 +474,24 @@ describe('contractValidator', () => {
       'elec_scopes',
       'plumbing_scopes',
       'painting_scopes',
+      'tiling_scopes',
+      'furniture_scopes',
+      'pop_scopes',
+      'waterproofing_scopes',
     ]) {
       assert.ok(
         workScopeScreen.layout.children.some((c) => c.name === scopeGroupName),
         `WORK_SCOPE missing ${scopeGroupName}`,
       );
     }
+    assert.ok(
+      contractRateScreen.layout.children.some((c) => c.name === 'unit_rate'),
+      'CONTRACT_RATE missing unit_rate input',
+    );
+    assert.ok(
+      contractRateScreen.layout.children.some((c) => c.name === 'percentage_rate'),
+      'CONTRACT_RATE missing percentage_rate input',
+    );
 
     const customFloorsResult = validateFlowSubmission({
       submission_stage: 'Final',
@@ -487,6 +516,8 @@ describe('contractValidator', () => {
       'contract_type',
       'measurement_type',
       'rate',
+      'unit_rate',
+      'percentage_rate',
       'rate_unit',
       'scope_notes',
       'owner_name',
@@ -500,6 +531,7 @@ describe('contractValidator', () => {
       'floor_6_rate',
       'trade_s1',
       'trade_s7',
+      'trade_s16',
     ]) {
       assert.ok(completeKeys.includes(key), `Missing complete payload key ${key}`);
     }
@@ -600,6 +632,138 @@ describe('contractValidator', () => {
             rate: '75000',
             ...baseParties(),
           }),
+        ValidationError,
+      );
+    }
+  });
+
+  it('supports Tiling (Per Unit), POP (Labour + Material Per Unit), Furniture (Percentage), and Waterproofing (Per Unit)', () => {
+    const tiling = validateFlowSubmission({
+      submission_stage: 'Final',
+      work_type: 'Tiling',
+      contract_type: 'Labour Only',
+      measurement_type: 'Per Unit',
+      unit_rate: '35',
+      rate_unit: 'Per Sq. Ft.',
+      trade_s1: 'Floor Tiles',
+      trade_s6: 'Kitchen Platform Granite',
+      trade_s10: 'Staircase Granite Tread',
+      ...baseParties(),
+    });
+    assert.equal(tiling.workType, 'Tiling');
+    assert.equal(tiling.contractType, 'Labour Only');
+    assert.equal(tiling.measurementType, 'Per Unit');
+    assert.equal(tiling.rate, '35');
+    assert.equal(tiling.rateUnit, 'Per Sq. Ft.');
+    assert.deepEqual(tiling.categoryDetails.selected, [
+      'Floor Tiles',
+      'Kitchen Platform Granite',
+      'Staircase Granite Tread',
+    ]);
+    assert.equal(tiling.categoryDetails.flags.floorTiles, true);
+    assert.equal(tiling.categoryDetails.flags.wallTiles, false);
+
+    const pop = validateFlowSubmission({
+      submission_stage: 'Final',
+      work_type: 'POP',
+      contract_type: 'Labour + Material',
+      measurement_type: 'Per Unit',
+      unit_rate: '95',
+      rate_unit: 'Per Sq. Ft.',
+      trade_s1: 'Plain POP Ceiling',
+      trade_s5: 'Cove / Concealed Lighting Provision',
+      trade_s11: 'PVC Ceiling Panels',
+      trade_s16: 'Other External Work',
+      ...baseParties(),
+    });
+    assert.equal(pop.workType, 'POP');
+    assert.equal(pop.contractType, 'Labour + Material');
+    assert.equal(pop.measurementType, 'Per Unit');
+    assert.equal(pop.rate, '95');
+    assert.equal(pop.categoryDetails.flags.plainPopCeiling, true);
+    assert.equal(pop.categoryDetails.flags.coveConcealedLightingProvision, true);
+    assert.equal(pop.categoryDetails.flags.pvcCeilingPanels, true);
+    assert.equal(pop.categoryDetails.flags.otherExternalWork, true);
+    assert.equal(pop.categoryDetails.flags.wpcCeilingPanels, false);
+
+    const furniture = validateFlowSubmission({
+      submission_stage: 'Final',
+      work_type: 'Furniture',
+      contract_type: 'Labour Only',
+      measurement_type: 'Percentage',
+      percentage_rate: '20%',
+      contractor_license: 'FURN-55',
+      furniture_scopes: ['Modular Kitchen', 'Wardrobe', 'TV Unit'],
+      ...baseParties(),
+    });
+    assert.equal(furniture.workType, 'Furniture');
+    assert.equal(furniture.contractType, 'Labour Only');
+    assert.equal(furniture.measurementType, 'Percentage');
+    assert.equal(furniture.rate, '20');
+    assert.equal(furniture.rateUnit, '%');
+    assert.equal(furniture.contractorDetails.license, 'FURN-55');
+    assert.equal(furniture.categoryDetails.flags.modularKitchen, true);
+    assert.equal(furniture.categoryDetails.flags.shoeRack, false);
+
+    const waterproofing = validateFlowSubmission({
+      submission_stage: 'Final',
+      work_type: 'Waterproofing',
+      contract_type: 'Labour Only',
+      measurement_type: 'Per Unit',
+      unit_rate: '42',
+      rate_unit: 'Per Sq. Metre',
+      waterproofing_scopes: ['Terrace Waterproofing', 'Sunken Slab Waterproofing'],
+      ...baseParties(),
+    });
+    assert.equal(waterproofing.workType, 'Waterproofing');
+    assert.equal(waterproofing.measurementType, 'Per Unit');
+    assert.equal(waterproofing.rateUnit, 'Per Sq. Metre');
+    assert.equal(waterproofing.categoryDetails.flags.terraceWaterproofing, true);
+    assert.equal(waterproofing.categoryDetails.flags.sunkenSlabWaterproofing, true);
+
+    // Enforce client constraints for each new category
+    for (const badTiling of [
+      { contract_type: 'Labour + Material', measurement_type: 'Per Unit', unit_rate: '35', rate_unit: 'Per Sq. Ft.' },
+      { contract_type: 'Labour Only', measurement_type: 'Lumpsum', rate: '50000' },
+      { contract_type: 'Labour Only', measurement_type: 'Percentage', percentage_rate: '15' },
+      { contract_type: 'Labour Only', measurement_type: 'Per Unit', unit_rate: '35', rate_unit: 'Lumpsum' },
+    ]) {
+      assert.throws(
+        () => validateFlowSubmission({ submission_stage: 'Final', work_type: 'Tiling', ...badTiling, ...baseParties() }),
+        ValidationError,
+      );
+    }
+
+    for (const badPop of [
+      { contract_type: 'Labour Only', measurement_type: 'Per Unit', unit_rate: '95', rate_unit: 'Per Sq. Ft.' },
+      { contract_type: 'Labour + Material', measurement_type: 'Lumpsum', rate: '95000' },
+      { contract_type: 'Labour + Material', measurement_type: 'Percentage', percentage_rate: '15' },
+    ]) {
+      assert.throws(
+        () => validateFlowSubmission({ submission_stage: 'Final', work_type: 'POP', ...badPop, ...baseParties() }),
+        ValidationError,
+      );
+    }
+
+    for (const badFurniture of [
+      { contract_type: 'Labour + Material', measurement_type: 'Percentage', percentage_rate: '20' },
+      { contract_type: 'Labour Only', measurement_type: 'Lumpsum', rate: '50000' },
+      { contract_type: 'Labour Only', measurement_type: 'Per Unit', unit_rate: '150', rate_unit: 'Per Sq. Ft.' },
+      { contract_type: 'Labour Only', measurement_type: 'Percentage', percentage_rate: '105' },
+    ]) {
+      assert.throws(
+        () => validateFlowSubmission({ submission_stage: 'Final', work_type: 'Furniture', ...badFurniture, ...baseParties() }),
+        ValidationError,
+      );
+    }
+
+    for (const badWaterproofing of [
+      { contract_type: 'Labour + Material', measurement_type: 'Per Unit', unit_rate: '42', rate_unit: 'Per Sq. Ft.' },
+      { contract_type: 'Labour Only', measurement_type: 'Lumpsum', rate: '45000' },
+      { contract_type: 'Labour Only', measurement_type: 'Percentage', percentage_rate: '15' },
+    ]) {
+      assert.throws(
+        () => validateFlowSubmission({ submission_stage: 'Final', work_type: 'Waterproofing', ...badWaterproofing, ...baseParties() }),
         ValidationError,
       );
     }

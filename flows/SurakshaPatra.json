@@ -41,14 +41,14 @@
               {
                 "id": "Tiling",
                 "title": "Tiling",
-                "description": "Coming Soon",
-                "enabled": false
+                "description": "Floor, wall tiles & granite (Per Unit)",
+                "enabled": true
               },
               {
                 "id": "Furniture",
                 "title": "Furniture",
-                "description": "Coming Soon",
-                "enabled": false
+                "description": "Modular kitchen, wardrobe & carpentry (%)",
+                "enabled": true
               },
               {
                 "id": "Turnkey",
@@ -59,8 +59,8 @@
               {
                 "id": "POP",
                 "title": "POP",
-                "description": "Coming Soon",
-                "enabled": false
+                "description": "POP, PVC & WPC ceiling (Labour + Material)",
+                "enabled": true
               },
               {
                 "id": "Glass and Windows",
@@ -71,8 +71,8 @@
               {
                 "id": "Waterproofing",
                 "title": "Waterproofing",
-                "description": "Coming Soon",
-                "enabled": false
+                "description": "Terrace, bath & wall (Per Unit)",
+                "enabled": true
               }
             ]
           },
@@ -86,7 +86,8 @@
                 "name": "CONTRACT_TYPE_SELECTION"
               },
               "payload": {
-                "work_type": "${form.work_type}"
+                "work_type": "${form.work_type}",
+                "contract_type": ""
               }
             }
           }
@@ -100,6 +101,10 @@
         "work_type": {
           "type": "string",
           "__example__": "Civil"
+        },
+        "contract_type": {
+          "type": "string",
+          "__example__": "Labour Only"
         }
       },
       "layout": {
@@ -113,11 +118,38 @@
             "type": "RadioButtonsGroup",
             "name": "contract_type",
             "label": "Select Contract Type *",
-            "required": true,
+            "visible": "`${data.work_type} != 'POP'`",
+            "required": "`${data.work_type} != 'POP'`",
             "data-source": [
               {
                 "id": "Labour Only",
-                "title": "Labour Only"
+                "title": "Labour Only",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "contract_type": "Labour Only"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "RadioButtonsGroup",
+            "name": "pop_contract_type",
+            "label": "Select Contract Type *",
+            "visible": "`${data.work_type} == 'POP'`",
+            "required": "`${data.work_type} == 'POP'`",
+            "data-source": [
+              {
+                "id": "Labour + Material",
+                "title": "Labour + Material",
+                "description": "Contractor supplies POP/PVC/WPC material & labour",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "contract_type": "Labour + Material"
+                  }
+                }
               }
             ]
           },
@@ -132,8 +164,9 @@
               },
               "payload": {
                 "work_type": "${data.work_type}",
-                "contract_type": "${form.contract_type}",
-                "measurement_type": "Lumpsum"
+                "contract_type": "${data.contract_type}",
+                "measurement_type": "",
+                "rate_unit": ""
               }
             }
           }
@@ -155,6 +188,10 @@
         "measurement_type": {
           "type": "string",
           "__example__": "Lumpsum"
+        },
+        "rate_unit": {
+          "type": "string",
+          "__example__": "Lumpsum"
         }
       },
       "layout": {
@@ -174,7 +211,8 @@
                 "on-select-action": {
                   "name": "update_data",
                   "payload": {
-                    "measurement_type": "Lumpsum"
+                    "measurement_type": "Lumpsum",
+                    "rate_unit": "Lumpsum"
                   }
                 }
               },
@@ -185,7 +223,8 @@
                 "on-select-action": {
                   "name": "update_data",
                   "payload": {
-                    "measurement_type": "Per Unit"
+                    "measurement_type": "Per Unit",
+                    "rate_unit": ""
                   }
                 }
               }
@@ -195,8 +234,8 @@
             "type": "RadioButtonsGroup",
             "name": "trade_measurement",
             "label": "Pricing Type (Lump Sum Only)",
-            "visible": "`${data.work_type} != 'Civil'`",
-            "required": "`${data.work_type} != 'Civil'`",
+            "visible": "`${data.work_type} == 'Electrification' || ${data.work_type} == 'Plumbing' || ${data.work_type} == 'Painting'`",
+            "required": "`${data.work_type} == 'Electrification' || ${data.work_type} == 'Plumbing' || ${data.work_type} == 'Painting'`",
             "data-source": [
               {
                 "id": "Lumpsum",
@@ -205,7 +244,50 @@
                 "on-select-action": {
                   "name": "update_data",
                   "payload": {
-                    "measurement_type": "Lumpsum"
+                    "measurement_type": "Lumpsum",
+                    "rate_unit": "Lumpsum"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "RadioButtonsGroup",
+            "name": "unit_trade_measurement",
+            "label": "Pricing Type (Per Unit Only)",
+            "visible": "`${data.work_type} == 'Tiling' || ${data.work_type} == 'POP' || ${data.work_type} == 'Waterproofing'`",
+            "required": "`${data.work_type} == 'Tiling' || ${data.work_type} == 'POP' || ${data.work_type} == 'Waterproofing'`",
+            "data-source": [
+              {
+                "id": "Per Unit",
+                "title": "Per Unit",
+                "description": "Rate per Sq. Ft. or Sq. Metre",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "measurement_type": "Per Unit",
+                    "rate_unit": ""
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "RadioButtonsGroup",
+            "name": "percentage_trade_measurement",
+            "label": "Pricing Type (Percentage Only)",
+            "visible": "`${data.work_type} == 'Furniture'`",
+            "required": "`${data.work_type} == 'Furniture'`",
+            "data-source": [
+              {
+                "id": "Percentage",
+                "title": "Percentage Basis (%)",
+                "description": "Labour charges as % of material bill",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "measurement_type": "Percentage",
+                    "rate_unit": "%"
                   }
                 }
               }
@@ -224,6 +306,7 @@
                 "work_type": "${data.work_type}",
                 "contract_type": "${data.contract_type}",
                 "measurement_type": "${data.measurement_type}",
+                "rate_unit": "${data.rate_unit}",
                 "has_substructure": false,
                 "has_superstructure": false,
                 "has_compound_wall": false,
@@ -233,7 +316,16 @@
                 "trade_s4": "",
                 "trade_s5": "",
                 "trade_s6": "",
-                "trade_s7": ""
+                "trade_s7": "",
+                "trade_s8": "",
+                "trade_s9": "",
+                "trade_s10": "",
+                "trade_s11": "",
+                "trade_s12": "",
+                "trade_s13": "",
+                "trade_s14": "",
+                "trade_s15": "",
+                "trade_s16": ""
               }
             }
           }
@@ -293,6 +385,46 @@
           "__example__": ""
         },
         "trade_s7": {
+          "type": "string",
+          "__example__": ""
+        },
+        "rate_unit": {
+          "type": "string",
+          "__example__": "Lumpsum"
+        },
+        "trade_s8": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s9": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s10": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s11": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s12": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s13": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s14": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s15": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s16": {
           "type": "string",
           "__example__": ""
         }
@@ -721,6 +853,824 @@
             ]
           },
           {
+            "type": "CheckboxGroup",
+            "name": "tiling_scopes",
+            "label": "Tiling & Granite Scope (Opt.)",
+            "required": false,
+            "visible": "`${data.work_type} == 'Tiling'`",
+            "data-source": [
+              {
+                "id": "Floor Tiles",
+                "title": "Floor Tiles",
+                "description": "Floor tile laying in rooms & halls",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s1": "Floor Tiles"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s1": ""
+                  }
+                }
+              },
+              {
+                "id": "Wall Tiles",
+                "title": "Wall Tiles",
+                "description": "Bathroom, kitchen & dado wall tiles",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s2": "Wall Tiles"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s2": ""
+                  }
+                }
+              },
+              {
+                "id": "Skirting",
+                "title": "Skirting",
+                "description": "Tile skirting along room walls",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s3": "Skirting"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s3": ""
+                  }
+                }
+              },
+              {
+                "id": "Terrace Tiling",
+                "title": "Terrace Tiling",
+                "description": "Terrace & open area tiling",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s4": "Terrace Tiling"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s4": ""
+                  }
+                }
+              },
+              {
+                "id": "Staircase Tiling",
+                "title": "Staircase Tiling",
+                "description": "Staircase steps & landing tiles",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s5": "Staircase Tiling"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s5": ""
+                  }
+                }
+              },
+              {
+                "id": "Kitchen Platform Granite",
+                "title": "Kitchen Platform Granite",
+                "description": "Granite counter fitting (Rft)",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s6": "Kitchen Platform Granite"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s6": ""
+                  }
+                }
+              },
+              {
+                "id": "Zero Moulding",
+                "title": "Zero Moulding",
+                "description": "Granite zero edge moulding",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s7": "Zero Moulding"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s7": ""
+                  }
+                }
+              },
+              {
+                "id": "Single Edge Moulding",
+                "title": "Single Edge Moulding",
+                "description": "Single edge granite moulding",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s8": "Single Edge Moulding"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s8": ""
+                  }
+                }
+              },
+              {
+                "id": "Double Edge Moulding",
+                "title": "Double Edge Moulding",
+                "description": "Double edge granite moulding",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s9": "Double Edge Moulding"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s9": ""
+                  }
+                }
+              },
+              {
+                "id": "Staircase Granite Tread",
+                "title": "Staircase Granite Tread",
+                "description": "Granite step tread fitting",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s10": "Staircase Granite Tread"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s10": ""
+                  }
+                }
+              },
+              {
+                "id": "Staircase Granite Riser",
+                "title": "Staircase Granite Riser",
+                "description": "Granite step riser fitting",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s11": "Staircase Granite Riser"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s11": ""
+                  }
+                }
+              },
+              {
+                "id": "Other Work",
+                "title": "Other Work",
+                "description": "Other tiling or granite work",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s12": "Other Work"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s12": ""
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "CheckboxGroup",
+            "name": "furniture_scopes",
+            "label": "Furniture Scope (Opt.)",
+            "required": false,
+            "visible": "`${data.work_type} == 'Furniture'`",
+            "data-source": [
+              {
+                "id": "Modular Kitchen",
+                "title": "Modular Kitchen",
+                "description": "Kitchen cabinets & carcasses",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s1": "Modular Kitchen"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s1": ""
+                  }
+                }
+              },
+              {
+                "id": "Wardrobe",
+                "title": "Wardrobe",
+                "description": "Bedroom wardrobes & storage",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s2": "Wardrobe"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s2": ""
+                  }
+                }
+              },
+              {
+                "id": "TV Unit",
+                "title": "TV Unit",
+                "description": "Living & bedroom TV console",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s3": "TV Unit"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s3": ""
+                  }
+                }
+              },
+              {
+                "id": "Bed / Storage Bed",
+                "title": "Bed / Storage Bed",
+                "description": "Cot frame & hydraulic/box storage",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s4": "Bed / Storage Bed"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s4": ""
+                  }
+                }
+              },
+              {
+                "id": "Shoe Rack",
+                "title": "Shoe Rack",
+                "description": "Entryway shoe cabinet",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s5": "Shoe Rack"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s5": ""
+                  }
+                }
+              },
+              {
+                "id": "Dressing Unit",
+                "title": "Dressing Unit",
+                "description": "Dressing table & mirror unit",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s6": "Dressing Unit"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s6": ""
+                  }
+                }
+              },
+              {
+                "id": "Study / Office Table",
+                "title": "Study / Office Table",
+                "description": "Study desk & office furniture",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s7": "Study / Office Table"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s7": ""
+                  }
+                }
+              },
+              {
+                "id": "Loft / Storage",
+                "title": "Loft / Storage",
+                "description": "Overhead loft & storage shutters",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s8": "Loft / Storage"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s8": ""
+                  }
+                }
+              },
+              {
+                "id": "Other Furniture Work",
+                "title": "Other Furniture Work",
+                "description": "Other custom woodwork items",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s9": "Other Furniture Work"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s9": ""
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "CheckboxGroup",
+            "name": "pop_scopes",
+            "label": "POP & Ceiling Scope (Opt.)",
+            "required": false,
+            "visible": "`${data.work_type} == 'POP'`",
+            "data-source": [
+              {
+                "id": "Plain POP Ceiling",
+                "title": "Plain POP Ceiling",
+                "description": "Internal plain POP punning/ceiling",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s1": "Plain POP Ceiling"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s1": ""
+                  }
+                }
+              },
+              {
+                "id": "False / Suspended POP Ceiling",
+                "title": "False / Suspended POP Ceiling",
+                "description": "False POP ceiling with GI grid",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s2": "False / Suspended POP Ceiling"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s2": ""
+                  }
+                }
+              },
+              {
+                "id": "Multi-Level POP Ceiling",
+                "title": "Multi-Level POP Ceiling",
+                "description": "Multi-level ceiling & drops",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s3": "Multi-Level POP Ceiling"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s3": ""
+                  }
+                }
+              },
+              {
+                "id": "POP Border / Perimeter Design",
+                "title": "POP Border / Perimeter Design",
+                "description": "Perimeter POP border work",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s4": "POP Border / Perimeter Design"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s4": ""
+                  }
+                }
+              },
+              {
+                "id": "Cove / Concealed Lighting Provision",
+                "title": "Cove / Concealed Lighting",
+                "description": "Cove & concealed LED strip slot",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s5": "Cove / Concealed Lighting Provision"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s5": ""
+                  }
+                }
+              },
+              {
+                "id": "POP Cornice",
+                "title": "POP Cornice",
+                "description": "POP cornice installation",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s6": "POP Cornice"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s6": ""
+                  }
+                }
+              },
+              {
+                "id": "POP Moulding",
+                "title": "POP Moulding",
+                "description": "Linear POP moulding work",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s7": "POP Moulding"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s7": ""
+                  }
+                }
+              },
+              {
+                "id": "Decorative Ceiling Design",
+                "title": "Decorative Ceiling Design",
+                "description": "Decorative patterns & boxes",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s8": "Decorative Ceiling Design"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s8": ""
+                  }
+                }
+              },
+              {
+                "id": "Wall POP Design",
+                "title": "Wall POP Design",
+                "description": "Decorative wall POP panelling",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s9": "Wall POP Design"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s9": ""
+                  }
+                }
+              },
+              {
+                "id": "Other Internal Work",
+                "title": "Other Internal Work",
+                "description": "Other internal POP work",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s10": "Other Internal Work"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s10": ""
+                  }
+                }
+              },
+              {
+                "id": "PVC Ceiling Panels",
+                "title": "PVC Ceiling Panels",
+                "description": "External PVC panel ceiling",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s11": "PVC Ceiling Panels"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s11": ""
+                  }
+                }
+              },
+              {
+                "id": "WPC Ceiling Panels",
+                "title": "WPC Ceiling Panels",
+                "description": "External WPC panel ceiling",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s12": "WPC Ceiling Panels"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s12": ""
+                  }
+                }
+              },
+              {
+                "id": "Supporting Framework / Battens",
+                "title": "Supporting Framework",
+                "description": "External battens & framing",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s13": "Supporting Framework / Battens"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s13": ""
+                  }
+                }
+              },
+              {
+                "id": "Panel Trims / Profiles",
+                "title": "Panel Trims / Profiles",
+                "description": "PVC / WPC trims & profiles",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s14": "Panel Trims / Profiles"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s14": ""
+                  }
+                }
+              },
+              {
+                "id": "Edge & Corner Finishing",
+                "title": "Edge & Corner Finishing",
+                "description": "External edge & corner finish",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s15": "Edge & Corner Finishing"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s15": ""
+                  }
+                }
+              },
+              {
+                "id": "Other External Work",
+                "title": "Other External Work",
+                "description": "Other external ceiling work",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s16": "Other External Work"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s16": ""
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "CheckboxGroup",
+            "name": "waterproofing_scopes",
+            "label": "Waterproofing Scope (Opt.)",
+            "required": false,
+            "visible": "`${data.work_type} == 'Waterproofing'`",
+            "data-source": [
+              {
+                "id": "Terrace Waterproofing",
+                "title": "Terrace Waterproofing",
+                "description": "Open terrace waterproofing coat",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s1": "Terrace Waterproofing"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s1": ""
+                  }
+                }
+              },
+              {
+                "id": "Toilet / Bathroom Waterproofing",
+                "title": "Toilet / Bathroom",
+                "description": "Bathroom & wet area treatment",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s2": "Toilet / Bathroom Waterproofing"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s2": ""
+                  }
+                }
+              },
+              {
+                "id": "Balcony Waterproofing",
+                "title": "Balcony Waterproofing",
+                "description": "Balcony floor & sill sealing",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s3": "Balcony Waterproofing"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s3": ""
+                  }
+                }
+              },
+              {
+                "id": "External Wall Waterproofing",
+                "title": "External Wall",
+                "description": "Outer wall crack & damp coating",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s4": "External Wall Waterproofing"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s4": ""
+                  }
+                }
+              },
+              {
+                "id": "Water Tank Waterproofing",
+                "title": "Water Tank Waterproofing",
+                "description": "Overhead & underground tank",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s5": "Water Tank Waterproofing"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s5": ""
+                  }
+                }
+              },
+              {
+                "id": "Basement Waterproofing",
+                "title": "Basement Waterproofing",
+                "description": "Basement wall & slab sealing",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s6": "Basement Waterproofing"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s6": ""
+                  }
+                }
+              },
+              {
+                "id": "Sunken Slab Waterproofing",
+                "title": "Sunken Slab Waterproofing",
+                "description": "Sunken slab & pipe junction seal",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s7": "Sunken Slab Waterproofing"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s7": ""
+                  }
+                }
+              },
+              {
+                "id": "Plinth / Foundation Waterproofing",
+                "title": "Plinth / Foundation",
+                "description": "Plinth & DPC waterproofing",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s8": "Plinth / Foundation Waterproofing"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s8": ""
+                  }
+                }
+              },
+              {
+                "id": "Other Work",
+                "title": "Other Work",
+                "description": "Other waterproofing area",
+                "on-select-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s9": "Other Work"
+                  }
+                },
+                "on-unselect-action": {
+                  "name": "update_data",
+                  "payload": {
+                    "trade_s9": ""
+                  }
+                }
+              }
+            ]
+          },
+          {
             "type": "TextCaption",
             "text": "Select included work items (optional; defaults to standard full scope if none checked).",
             "visible": "`${data.work_type} != 'Civil'`"
@@ -788,7 +1738,16 @@
                 "trade_s5": "${data.trade_s5}",
                 "trade_s6": "${data.trade_s6}",
                 "trade_s7": "${data.trade_s7}",
-                "rate_unit": "Lumpsum"
+                "rate_unit": "${data.rate_unit}",
+                "trade_s8": "${data.trade_s8}",
+                "trade_s9": "${data.trade_s9}",
+                "trade_s10": "${data.trade_s10}",
+                "trade_s11": "${data.trade_s11}",
+                "trade_s12": "${data.trade_s12}",
+                "trade_s13": "${data.trade_s13}",
+                "trade_s14": "${data.trade_s14}",
+                "trade_s15": "${data.trade_s15}",
+                "trade_s16": "${data.trade_s16}"
               }
             }
           }
@@ -870,6 +1829,42 @@
           "__example__": ""
         },
         "trade_s7": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s8": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s9": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s10": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s11": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s12": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s13": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s14": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s15": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s16": {
           "type": "string",
           "__example__": ""
         }
@@ -1029,7 +2024,7 @@
           {
             "type": "TextCaption",
             "text": "Enter the agreed fixed amount for the selected work in INR.",
-            "visible": "`${data.work_type} != 'Civil'`"
+            "visible": "`${data.work_type} != 'Civil' && ${data.measurement_type} == 'Lumpsum'`"
           },
           {
             "type": "TextInput",
@@ -1037,17 +2032,46 @@
             "label": "Lump Sum (INR) *",
             "helper-text": "Enter a positive fixed contract amount in INR.",
             "input-type": "text",
-            "required": "`${data.work_type} != 'Civil'`",
+            "required": "`${data.work_type} != 'Civil' && ${data.measurement_type} == 'Lumpsum'`",
             "pattern": "^([1-9][0-9]*(\\.[0-9]{1,2})?|0\\.(0[1-9]|[1-9][0-9]?))$",
-            "visible": "`${data.work_type} != 'Civil'`"
+            "visible": "`${data.work_type} != 'Civil' && ${data.measurement_type} == 'Lumpsum'`"
+          },
+          {
+            "type": "TextCaption",
+            "text": "Enter the agreed base rate in INR for the selected measurement unit.",
+            "visible": "`${data.work_type} != 'Civil' && ${data.measurement_type} == 'Per Unit'`"
+          },
+          {
+            "type": "TextInput",
+            "name": "unit_rate",
+            "label": "Agreed Rate (INR) *",
+            "helper-text": "Enter a positive per-unit rate in INR (up to 2 decimals).",
+            "input-type": "text",
+            "required": "`${data.work_type} != 'Civil' && ${data.measurement_type} == 'Per Unit'`",
+            "pattern": "^([1-9][0-9]*(\\.[0-9]{1,2})?|0\\.(0[1-9]|[1-9][0-9]?))$",
+            "visible": "`${data.work_type} != 'Civil' && ${data.measurement_type} == 'Per Unit'`"
+          },
+          {
+            "type": "TextCaption",
+            "text": "Enter agreed contractor labour percentage on eligible material bills.",
+            "visible": "`${data.work_type} != 'Civil' && ${data.measurement_type} == 'Percentage'`"
+          },
+          {
+            "type": "TextInput",
+            "name": "percentage_rate",
+            "label": "Labour Rate (%) *",
+            "helper-text": "Enter a percentage from 1 to 100 (e.g. 20 or 18.5).",
+            "input-type": "text",
+            "required": "`${data.work_type} != 'Civil' && ${data.measurement_type} == 'Percentage'`",
+            "pattern": "^(100(\\.0{1,2})?|[1-9][0-9]?(\\.[0-9]{1,2})?|0\\.(0[1-9]|[1-9][0-9]?))$",
+            "visible": "`${data.work_type} != 'Civil' && ${data.measurement_type} == 'Percentage'`"
           },
           {
             "type": "TextArea",
             "name": "scope_notes",
             "label": "Scope Notes (Opt.)",
             "helper-text": "Optional: inclusions, exclusions, rooms, points or other work details.",
-            "required": false,
-            "visible": "`${data.measurement_type} == 'Lumpsum'`"
+            "required": false
           },
           {
             "type": "Footer",
@@ -1087,7 +2111,18 @@
                 "trade_s4": "${data.trade_s4}",
                 "trade_s5": "${data.trade_s5}",
                 "trade_s6": "${data.trade_s6}",
-                "trade_s7": "${data.trade_s7}"
+                "trade_s7": "${data.trade_s7}",
+                "unit_rate": "${form.unit_rate}",
+                "percentage_rate": "${form.percentage_rate}",
+                "trade_s8": "${data.trade_s8}",
+                "trade_s9": "${data.trade_s9}",
+                "trade_s10": "${data.trade_s10}",
+                "trade_s11": "${data.trade_s11}",
+                "trade_s12": "${data.trade_s12}",
+                "trade_s13": "${data.trade_s13}",
+                "trade_s14": "${data.trade_s14}",
+                "trade_s15": "${data.trade_s15}",
+                "trade_s16": "${data.trade_s16}"
               }
             }
           }
@@ -1219,6 +2254,50 @@
         "trade_s7": {
           "type": "string",
           "__example__": ""
+        },
+        "unit_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "percentage_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s8": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s9": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s10": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s11": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s12": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s13": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s14": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s15": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s16": {
+          "type": "string",
+          "__example__": ""
         }
       },
       "layout": {
@@ -1311,7 +2390,18 @@
                 "trade_s4": "${data.trade_s4}",
                 "trade_s5": "${data.trade_s5}",
                 "trade_s6": "${data.trade_s6}",
-                "trade_s7": "${data.trade_s7}"
+                "trade_s7": "${data.trade_s7}",
+                "unit_rate": "${data.unit_rate}",
+                "percentage_rate": "${data.percentage_rate}",
+                "trade_s8": "${data.trade_s8}",
+                "trade_s9": "${data.trade_s9}",
+                "trade_s10": "${data.trade_s10}",
+                "trade_s11": "${data.trade_s11}",
+                "trade_s12": "${data.trade_s12}",
+                "trade_s13": "${data.trade_s13}",
+                "trade_s14": "${data.trade_s14}",
+                "trade_s15": "${data.trade_s15}",
+                "trade_s16": "${data.trade_s16}"
               }
             }
           }
@@ -1467,6 +2557,50 @@
         "trade_s7": {
           "type": "string",
           "__example__": ""
+        },
+        "unit_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "percentage_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s8": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s9": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s10": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s11": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s12": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s13": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s14": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s15": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s16": {
+          "type": "string",
+          "__example__": ""
         }
       },
       "layout": {
@@ -1518,11 +2652,11 @@
           {
             "type": "TextInput",
             "name": "contractor_license",
-            "label": "Electrical License",
+            "label": "License / Reg. No.",
             "input-type": "text",
             "required": false,
-            "visible": "`${data.work_type} == 'Electrification'`",
-            "helper-text": "Optional: electrical contractor license number."
+            "visible": "`${data.work_type} == 'Electrification' || ${data.work_type} == 'Furniture' || ${data.work_type} == 'Waterproofing'`",
+            "helper-text": "Optional: contractor license or registration number."
           },
           {
             "type": "Footer",
@@ -1575,7 +2709,18 @@
                 "trade_s4": "${data.trade_s4}",
                 "trade_s5": "${data.trade_s5}",
                 "trade_s6": "${data.trade_s6}",
-                "trade_s7": "${data.trade_s7}"
+                "trade_s7": "${data.trade_s7}",
+                "unit_rate": "${data.unit_rate}",
+                "percentage_rate": "${data.percentage_rate}",
+                "trade_s8": "${data.trade_s8}",
+                "trade_s9": "${data.trade_s9}",
+                "trade_s10": "${data.trade_s10}",
+                "trade_s11": "${data.trade_s11}",
+                "trade_s12": "${data.trade_s12}",
+                "trade_s13": "${data.trade_s13}",
+                "trade_s14": "${data.trade_s14}",
+                "trade_s15": "${data.trade_s15}",
+                "trade_s16": "${data.trade_s16}"
               }
             }
           }
@@ -1761,6 +2906,50 @@
         "trade_s7": {
           "type": "string",
           "__example__": ""
+        },
+        "unit_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "percentage_rate": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s8": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s9": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s10": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s11": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s12": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s13": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s14": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s15": {
+          "type": "string",
+          "__example__": ""
+        },
+        "trade_s16": {
+          "type": "string",
+          "__example__": ""
         }
       },
       "layout": {
@@ -1848,8 +3037,53 @@
             "visible": "`${data.trade_s7} != ''`"
           },
           {
+            "type": "TextBody",
+            "text": "`'• ' ${data.trade_s8}`",
+            "visible": "`${data.trade_s8} != ''`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'• ' ${data.trade_s9}`",
+            "visible": "`${data.trade_s9} != ''`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'• ' ${data.trade_s10}`",
+            "visible": "`${data.trade_s10} != ''`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'• ' ${data.trade_s11}`",
+            "visible": "`${data.trade_s11} != ''`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'• ' ${data.trade_s12}`",
+            "visible": "`${data.trade_s12} != ''`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'• ' ${data.trade_s13}`",
+            "visible": "`${data.trade_s13} != ''`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'• ' ${data.trade_s14}`",
+            "visible": "`${data.trade_s14} != ''`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'• ' ${data.trade_s15}`",
+            "visible": "`${data.trade_s15} != ''`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'• ' ${data.trade_s16}`",
+            "visible": "`${data.trade_s16} != ''`"
+          },
+          {
             "type": "TextSubheading",
-            "text": "Agreed prices (INR)"
+            "text": "Agreed Prices & Terms"
           },
           {
             "type": "TextBody",
@@ -1864,7 +3098,17 @@
           {
             "type": "TextBody",
             "text": "`'Total Lump Sum: INR ' ${data.rate}`",
-            "visible": "`${data.work_type} != 'Civil'`"
+            "visible": "`${data.work_type} != 'Civil' && ${data.measurement_type} == 'Lumpsum'`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'Agreed Rate: INR ' ${data.unit_rate} ' (' ${data.rate_unit} ')'`",
+            "visible": "`${data.work_type} != 'Civil' && ${data.measurement_type} == 'Per Unit'`"
+          },
+          {
+            "type": "TextBody",
+            "text": "`'Agreed Labour Percentage: ' ${data.percentage_rate} '%'`",
+            "visible": "`${data.work_type} != 'Civil' && ${data.measurement_type} == 'Percentage'`"
           },
           {
             "type": "TextBody",
@@ -1981,7 +3225,7 @@
           {
             "type": "TextBody",
             "text": "`'License No: ' ${data.contractor_license}`",
-            "visible": "`${data.work_type} == 'Electrification' && ${data.contractor_license} != ''`"
+            "visible": "`(${data.work_type} == 'Electrification' || ${data.work_type} == 'Furniture' || ${data.work_type} == 'Waterproofing') && ${data.contractor_license} != ''`"
           },
           {
             "type": "TextCaption",
@@ -2044,7 +3288,18 @@
                 "trade_s4": "${data.trade_s4}",
                 "trade_s5": "${data.trade_s5}",
                 "trade_s6": "${data.trade_s6}",
-                "trade_s7": "${data.trade_s7}"
+                "trade_s7": "${data.trade_s7}",
+                "unit_rate": "${data.unit_rate}",
+                "percentage_rate": "${data.percentage_rate}",
+                "trade_s8": "${data.trade_s8}",
+                "trade_s9": "${data.trade_s9}",
+                "trade_s10": "${data.trade_s10}",
+                "trade_s11": "${data.trade_s11}",
+                "trade_s12": "${data.trade_s12}",
+                "trade_s13": "${data.trade_s13}",
+                "trade_s14": "${data.trade_s14}",
+                "trade_s15": "${data.trade_s15}",
+                "trade_s16": "${data.trade_s16}"
               }
             }
           }

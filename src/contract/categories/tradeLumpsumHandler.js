@@ -1,5 +1,9 @@
-import { FIELD_ALIASES, TRADE_SCOPE_DEFINITIONS } from '../../config/flowMapping.js';
+import { FIELD_ALIASES, RATE_UNITS, TRADE_SCOPE_DEFINITIONS } from '../../config/flowMapping.js';
 import { cleanString, pickField, validatePositiveRate } from './sharedHelpers.js';
+
+const TRADE_SLOT_KEYS = Object.freeze(
+  Array.from({ length: 16 }, (_, index) => `trade_s${index + 1}`),
+);
 
 function parseArrayField(rawValue) {
   if (Array.isArray(rawValue)) {
@@ -23,22 +27,7 @@ function parseArrayField(rawValue) {
     .filter(Boolean);
 }
 
-/**
- * Shared validator for Lump-Sum-only trade categories
- * (`Electrification`, `Plumbing`, `Painting`).
- */
-export function validateTradeLumpsumCategory({
-  payload,
-  workType,
-  measurementType,
-  categoryConfig,
-}) {
-  const errors = [];
-
-  if (measurementType !== 'Lumpsum') {
-    errors.push(`${workType} currently supports only Lumpsum measurement_type`);
-  }
-
+function resolveTradeRateAndUnit({ payload, workType, measurementType, categoryConfig, errors }) {
   const rawRate = pickField([payload], FIELD_ALIASES.rate);
   let resolvedRate = null;
 
@@ -46,32 +35,89 @@ export function validateTradeLumpsumCategory({
     const check = validatePositiveRate(rawRate);
     if (!check.valid) {
       errors.push(check.message);
+    } else if (measurementType === 'Percentage') {
+      if (check.numericValue > 100) {
+        errors.push(`labour percentage for ${workType} must be between 0 and 100`);
+      } else {
+        const cleanedPct = cleanString(rawRate).replace(/%+/g, '').trim();
+        resolvedRate = cleanedPct || String(check.numericValue);
+      }
     } else {
       resolvedRate = check.value;
     }
+  } else if (measurementType === 'Per Unit') {
+    errors.push(`per unit rate is required for ${workType}`);
+  } else if (measurementType === 'Percentage') {
+    errors.push(`labour percentage is required for ${workType}`);
   } else {
     errors.push(`lump sum amount is required for ${workType}`);
   }
 
   const rawRateUnit = cleanString(pickField([payload], FIELD_ALIASES.rateUnit));
-  const allowedUnits = categoryConfig?.allowedRateUnits?.Lumpsum || ['Lumpsum'];
-  let rateUnit = 'Lumpsum';
+  const defaultUnit =
+    measurementType === 'Percentage' ? '%' : measurementType === 'Per Unit' ? null : 'Lumpsum';
+  const fallbackAllowed =
+    measurementType === 'Percentage'
+      ? ['%', 'Percentage']
+      : measurementType === 'Per Unit'
+        ? RATE_UNITS
+        : ['Lumpsum'];
+  const allowedUnits = categoryConfig?.allowedRateUnits?.[measurementType] || fallbackAllowed;
+
+  let rateUnit = defaultUnit;
   if (rawRateUnit) {
-    const matchedUnit = allowedUnits.find(
-      (unit) => unit.toLowerCase() === rawRateUnit.toLowerCase(),
-    );
-    if (!matchedUnit) {
-      errors.push(
-        `rate_unit for ${workType} (${measurementType}) must be one of: ${allowedUnits.join(', ')}`,
-      );
+    if (measurementType === 'Per Unit' && rawRateUnit.toLowerCase() === 'lumpsum') {
+      errors.push(`rate_unit cannot be Lumpsum when measurement_type is Per Unit`);
     } else {
-      rateUnit = matchedUnit;
+      const matchedUnit = allowedUnits.find(
+        (unit) => unit.toLowerCase() === rawRateUnit.toLowerCase(),
+      );
+      if (!matchedUnit) {
+        errors.push(
+          `rate_unit for ${workType} (${measurementType}) must be one of: ${allowedUnits.join(', ')}`,
+        );
+      } else {
+        rateUnit = measurementType === 'Percentage' ? '%' : matchedUnit;
+      }
     }
+  } else if (measurementType === 'Per Unit') {
+    errors.push(`rate_unit is required for ${workType} (${measurementType}): ${allowedUnits.join(', ')}`);
   }
+
+  return { resolvedRate, rateUnit };
+}
+
+/**
+ * Shared validator for specialist trade categories supporting
+ * Lumpsum (`Electrification`, `Plumbing`, `Painting`),
+ * Per Unit (`Tiling`, `POP`, `Waterproofing`), and Percentage (`Furniture`).
+ */
+export function validateTradeCategory({
+  payload,
+  workType,
+  measurementType,
+  categoryConfig,
+}) {
+  const errors = [];
+  const supportedMeasurements = categoryConfig?.measurementTypes || ['Lumpsum'];
+
+  if (!supportedMeasurements.includes(measurementType)) {
+    errors.push(
+      `${workType} currently supports only ${supportedMeasurements.join(', ')} measurement_type`,
+    );
+  }
+
+  const { resolvedRate, rateUnit } = resolveTradeRateAndUnit({
+    payload,
+    workType,
+    measurementType,
+    categoryConfig,
+    errors,
+  });
 
   const scopeDefinitions = TRADE_SCOPE_DEFINITIONS[workType] || [];
   const rawScopes = pickField([payload], FIELD_ALIASES.tradeSubcategories);
-  const slotScopes = ['trade_s1', 'trade_s2', 'trade_s3', 'trade_s4', 'trade_s5', 'trade_s6', 'trade_s7']
+  const slotScopes = TRADE_SLOT_KEYS
     .map((key) => cleanString(payload?.[key]))
     .filter(Boolean);
   const requestedScopes = [...parseArrayField(rawScopes), ...slotScopes];
@@ -109,6 +155,7 @@ export function validateTradeLumpsumCategory({
       id: def.id,
       label: def.label,
       shortLabel: def.shortLabel,
+      ...(def.group ? { group: def.group } : {}),
       included,
     };
   });
@@ -140,3 +187,5 @@ export function validateTradeLumpsumCategory({
     },
   };
 }
+
+export const validateTradeLumpsumCategory = validateTradeCategory;

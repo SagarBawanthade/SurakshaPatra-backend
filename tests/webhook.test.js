@@ -654,4 +654,128 @@ describe('Webhook integration', () => {
       ['Electrification', 'Painting', 'Plumbing'],
     );
   });
+
+  it('processes Tiling, POP, Furniture, and Waterproofing Flow submissions end-to-end', async () => {
+    const { app, appSecret, db, whatsappClient, pdfGenerator } = setupTestApp();
+
+    const submissions = [
+      {
+        id: 'wamid.trade.tiling',
+        flow_token: 'flow_tok_tiling_1',
+        work_type: 'Tiling',
+        contract_type: 'Labour Only',
+        measurement_type: 'Per Unit',
+        unit_rate: '35',
+        rate_unit: 'Per Sq. Ft.',
+        trade_s1: 'Floor Tiles',
+        trade_s6: 'Kitchen Platform Granite',
+      },
+      {
+        id: 'wamid.trade.pop',
+        flow_token: 'flow_tok_pop_1',
+        work_type: 'POP',
+        contract_type: 'Labour + Material',
+        measurement_type: 'Per Unit',
+        unit_rate: '95',
+        rate_unit: 'Per Sq. Ft.',
+        trade_s1: 'Plain POP Ceiling',
+        trade_s11: 'PVC Ceiling Panels',
+      },
+      {
+        id: 'wamid.trade.furniture',
+        flow_token: 'flow_tok_furn_1',
+        work_type: 'Furniture',
+        contract_type: 'Labour Only',
+        measurement_type: 'Percentage',
+        percentage_rate: '20',
+        rate_unit: '%',
+        contractor_license: 'FURN-77',
+        trade_s1: 'Modular Kitchen',
+        trade_s2: 'Wardrobe',
+      },
+      {
+        id: 'wamid.trade.wp',
+        flow_token: 'flow_tok_wp_1',
+        work_type: 'Waterproofing',
+        contract_type: 'Labour Only',
+        measurement_type: 'Per Unit',
+        unit_rate: '42',
+        rate_unit: 'Per Sq. Metre',
+        contractor_license: 'WP-88',
+        trade_s1: 'Terrace Waterproofing',
+        trade_s7: 'Sunken Slab Waterproofing',
+      },
+    ];
+
+    for (const [idx, sub] of submissions.entries()) {
+      const flowResponse = {
+        flow_token: sub.flow_token,
+        submission_stage: 'Final',
+        work_type: sub.work_type,
+        contract_type: sub.contract_type,
+        measurement_type: sub.measurement_type,
+        rate: '',
+        unit_rate: sub.unit_rate || '',
+        percentage_rate: sub.percentage_rate || '',
+        rate_unit: sub.rate_unit,
+        contractor_license: sub.contractor_license || '',
+        trade_s1: sub.trade_s1 || '',
+        trade_s2: sub.trade_s2 || '',
+        trade_s6: sub.trade_s6 || '',
+        trade_s7: sub.trade_s7 || '',
+        trade_s11: sub.trade_s11 || '',
+        owner_name: 'Aarav Sharma',
+        owner_phone: '919876543210',
+        owner_address: '12 MG Road, Pune',
+        contractor_name: 'Ramesh Verma',
+        contractor_phone: '919811112222',
+        contractor_address: '45 Civil Lines, Pune',
+      };
+
+      const raw = JSON.stringify(
+        buildWebhookPayload({
+          id: sub.id,
+          from: '919876543210',
+          timestamp: String(1700000300 + idx),
+          type: 'interactive',
+          interactive: {
+            type: 'nfm_reply',
+            nfm_reply: {
+              name: 'flow',
+              body: 'Sent',
+              response_json: JSON.stringify(flowResponse),
+            },
+          },
+        }),
+      );
+
+      const res = await request(app)
+        .post('/webhook')
+        .set('Content-Type', 'application/json')
+        .set('X-Hub-Signature-256', computeSignature(Buffer.from(raw), appSecret))
+        .send(raw);
+      assert.equal(res.status, 200);
+    }
+
+    await app.locals.flushWebhookTasks();
+
+    assert.equal(pdfGenerator.getCount(), 4);
+    assert.equal(whatsappClient.calls.documents.length, 4);
+    assert.match(whatsappClient.calls.documents[0].caption, /Tiling \(Labour Only – Per Unit\)/);
+    assert.match(whatsappClient.calls.documents[0].caption, /Agreed Rate:\* ₹ 35 \(Per Sq\. Ft\.\)/);
+    assert.match(whatsappClient.calls.documents[1].caption, /POP \(Labour \+ Material – Per Unit\)/);
+    assert.match(whatsappClient.calls.documents[1].caption, /Agreed Rate:\* ₹ 95 \(Per Sq\. Ft\.\)/);
+    assert.match(whatsappClient.calls.documents[2].caption, /Furniture \(Labour Only – Percentage Basis\)/);
+    assert.match(whatsappClient.calls.documents[2].caption, /Agreed Labour %:\* 20%/);
+    assert.doesNotMatch(whatsappClient.calls.documents[2].caption, /Agreed Labour %:\* ₹/);
+    assert.match(whatsappClient.calls.documents[3].caption, /Waterproofing \(Labour Only – Per Unit\)/);
+    assert.match(whatsappClient.calls.documents[3].caption, /Agreed Rate:\* ₹ 42 \(Per Sq\. Metre\)/);
+
+    const contracts = db.listContracts();
+    assert.equal(contracts.length, 4);
+    assert.deepEqual(
+      contracts.map((c) => c.work_type).sort(),
+      ['Furniture', 'POP', 'Tiling', 'Waterproofing'],
+    );
+  });
 });

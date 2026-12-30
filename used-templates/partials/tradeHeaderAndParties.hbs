@@ -104,6 +104,25 @@
           <td><strong>{{projectDetails.floorsCount}}</strong></td>
         </tr>
         {{/if}}
+        {{#if isPerUnit}}
+        <tr>
+          <td class="col-label">करार पद्धत (Measurement Type)</td>
+          <td>Per Unit (प्रति युनिट मोजमाप करार)</td>
+        </tr>
+        <tr>
+          <td class="col-label">ठरलेला दर (Agreed Rate)</td>
+          <td><strong>₹ {{rate}}</strong> {{#if rateUnit}}({{rateUnit}}){{/if}}</td>
+        </tr>
+        {{else if isPercentage}}
+        <tr>
+          <td class="col-label">करार पद्धत (Measurement Type)</td>
+          <td>Percentage Basis (टक्केवारी मजुरी करार)</td>
+        </tr>
+        <tr>
+          <td class="col-label">ठरलेली मजुरी टक्केवारी (Agreed Labour %)</td>
+          <td><strong>{{rate}}%</strong> (पात्र साहित्याच्या प्रत्यक्ष खरेदी किमतीवर)</td>
+        </tr>
+        {{else}}
         <tr>
           <td class="col-label">करार पद्धत (Measurement Type)</td>
           <td>Lump Sum (ठोक रक्कम करार)</td>
@@ -112,6 +131,7 @@
           <td class="col-label">एकूण ठरलेली करार रक्कम (Total Lump Sum Value)</td>
           <td><strong>₹ {{rate}}</strong> (Lumpsum)</td>
         </tr>
+        {{/if}}
         {{#if projectDetails.scopeNotes}}
         <tr>
           <td class="col-label">विशेष व्याप्ती नोंद (Scope Notes)</td>

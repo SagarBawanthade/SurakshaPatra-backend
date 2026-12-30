@@ -223,6 +223,100 @@ describe('PdfGenerator', () => {
     assert.match(paintingHtml, /class="section final-signature-page"/);
     assert.match(paintingHtml, /करार संमती व स्वाक्षऱ्या/);
 
+    const tilingHtml = generator.renderHtml({
+      contractNumber: 'SP-2026-TIL',
+      submissionStage: 'FINAL',
+      workType: 'Tiling',
+      contractType: 'Labour Only',
+      measurementType: 'Per Unit',
+      rate: '35',
+      rateUnit: 'Per Sq. Ft.',
+      ownerDetails: { name: 'Aarav', age: '38', phone: '911111111111', address: 'Pune' },
+      contractorDetails: { name: 'Mahesh', age: '41', phone: '922222222222', address: 'Pune' },
+      categoryDetails: {
+        selectedText: 'Floor Tiles, Kitchen Platform Granite',
+        flags: { floorTiles: true, wallTiles: false, kitchenPlatformGranite: true },
+        sections: [
+          { serial: 1, id: 'Floor Tiles', label: 'Floor Tiles', included: true },
+          { serial: 6, id: 'Kitchen Platform Granite', label: 'Kitchen Platform Granite', included: true },
+        ],
+      },
+    });
+    assert.match(tilingHtml, /टाईल्स व ग्रॅनाइट कामाचा करारनामा/);
+    assert.match(tilingHtml, /TILING &amp; GRANITE WORK AGREEMENT – LABOUR ONLY, PER UNIT MEASUREMENT/);
+    assert.match(tilingHtml, /₹ 35<\/strong> \(Per Sq\. Ft\.\)/);
+    assert.match(tilingHtml, /ANNEXURE C – MEASUREMENT REGISTER/);
+    assert.match(tilingHtml, /TILING CONTRACTOR/);
+    assert.doesNotMatch(tilingHtml, /ELECTRICAL CONTRACTOR|Way2Rise/i);
+
+    const popHtml = generator.renderHtml({
+      contractNumber: 'SP-2026-POP',
+      submissionStage: 'FINAL',
+      workType: 'POP',
+      contractType: 'Labour + Material',
+      measurementType: 'Per Unit',
+      rate: '95',
+      rateUnit: 'Per Sq. Ft.',
+      ownerDetails: { name: 'Aarav', age: '38', phone: '911111111111', address: 'Pune' },
+      contractorDetails: { name: 'Imran', age: '39', phone: '933333333333', address: 'Pune' },
+      categoryDetails: {
+        selectedText: 'Plain POP Ceiling, PVC Ceiling Panels',
+        flags: { plainPopCeiling: true, pvcCeilingPanels: true },
+        sections: [{ serial: 1, id: 'Plain POP Ceiling', label: 'Plain POP Ceiling', included: true }],
+      },
+    });
+    assert.match(popHtml, /POP, PVC व WPC सीलिंग कामाचा करारनामा/);
+    assert.match(popHtml, /POP, PVC &amp; WPC CEILING WORK AGREEMENT – LABOUR &amp; MATERIAL, PER UNIT MEASUREMENT/);
+    assert.match(popHtml, /POP CONTRACTOR/);
+    assert.match(popHtml, /ANNEXURE C – MATERIAL DETAILS/);
+    assert.doesNotMatch(popHtml, /ELECTRICAL CONTRACTOR|Way2Rise/i);
+
+    const furnitureHtml = generator.renderHtml({
+      contractNumber: 'SP-2026-FURN',
+      submissionStage: 'FINAL',
+      workType: 'Furniture',
+      contractType: 'Labour Only',
+      measurementType: 'Percentage',
+      rate: '20',
+      rateUnit: '%',
+      ownerDetails: { name: 'Aarav', age: '38', phone: '911111111111', address: 'Pune' },
+      contractorDetails: { name: 'Suresh', age: '42', phone: '944444444444', address: 'Pune', license: 'FURN-12' },
+      categoryDetails: {
+        selectedText: 'Modular Kitchen, Wardrobe',
+        flags: { modularKitchen: true, wardrobe: true },
+        sections: [{ serial: 1, id: 'Modular Kitchen', label: 'Modular Kitchen', included: true }],
+      },
+    });
+    assert.match(furnitureHtml, /फर्निचर कामाचा करारनामा/);
+    assert.match(furnitureHtml, /FURNITURE WORK AGREEMENT – LABOUR ONLY, PERCENTAGE BASIS/);
+    assert.match(furnitureHtml, /20%/);
+    assert.match(furnitureHtml, /FURN-12/);
+    assert.match(furnitureHtml, /FURNITURE CONTRACTOR/);
+    assert.doesNotMatch(furnitureHtml, /विद्युत कामाचा|ELECTRICAL CONTRACTOR|Way2Rise/i);
+
+    const wpHtml = generator.renderHtml({
+      contractNumber: 'SP-2026-WP',
+      submissionStage: 'FINAL',
+      workType: 'Waterproofing',
+      contractType: 'Labour Only',
+      measurementType: 'Per Unit',
+      rate: '42',
+      rateUnit: 'Per Sq. Metre',
+      ownerDetails: { name: 'Aarav', age: '38', phone: '911111111111', address: 'Pune' },
+      contractorDetails: { name: 'Nitin', age: '40', phone: '955555555555', address: 'Pune', license: 'WP-77' },
+      categoryDetails: {
+        selectedText: 'Terrace Waterproofing, Sunken Slab Waterproofing',
+        flags: { terraceWaterproofing: true, sunkenSlabWaterproofing: true },
+        sections: [{ serial: 1, id: 'Terrace Waterproofing', label: 'Terrace Waterproofing', included: true }],
+      },
+    });
+    assert.match(wpHtml, /वॉटरप्रूफिंग कामाचा करारनामा/);
+    assert.match(wpHtml, /WATERPROOFING WORK AGREEMENT – LABOUR ONLY, PER UNIT MEASUREMENT/);
+    assert.match(wpHtml, /42<\/strong> \(Per Sq\. Metre\)/);
+    assert.match(wpHtml, /WP-77/);
+    assert.match(wpHtml, /WATERPROOFING CONTRACTOR/);
+    assert.doesNotMatch(wpHtml, /विद्युत कामाचा|ELECTRICAL CONTRACTOR|Way2Rise/i);
+
     fs.rmSync(tempDir, { recursive: true, force: true });
   });
 
@@ -311,6 +405,39 @@ describe('PdfGenerator', () => {
         );
         assert.equal(tradePdf.buffer.subarray(0, 5).toString('utf8'), '%PDF-');
         assert.ok(tradePdf.buffer.length > 10000);
+      }
+
+      for (const [workType, contractType, measurementType, rate, rateUnit, expectedTag] of [
+        ['Tiling', 'Labour Only', 'Per Unit', '35', 'Per Sq. Ft.', 'Per_Unit'],
+        ['POP', 'Labour + Material', 'Per Unit', '95', 'Per Sq. Ft.', 'Per_Unit'],
+        ['Furniture', 'Labour Only', 'Percentage', '20', '%', 'Percentage'],
+        ['Waterproofing', 'Labour Only', 'Per Unit', '42', 'Per Sq. Metre', 'Per_Unit'],
+      ]) {
+        const newTradePdf = await generator.generateContractPdf({
+          contractNumber: `SP-TEST-${workType.toUpperCase()}`,
+          customerPhone: '919876543210',
+          submissionStage: 'FINAL',
+          workType,
+          isTurnkey: false,
+          contractType,
+          measurementType,
+          rate,
+          rateUnit,
+          ownerDetails: { name: 'Aarav Sharma', age: '38', phone: '919876543210', address: 'Pune' },
+          contractorDetails: { name: 'Ramesh Verma', age: '44', phone: '919811112222', address: 'Pune' },
+          categoryDetails: {
+            selectedText: 'Standard Scope',
+            flags: {},
+            sections: [{ serial: 1, id: 'Default', label: 'Standard Work', included: true }],
+          },
+        });
+        assert.equal(fs.existsSync(newTradePdf.filePath), true);
+        assert.equal(
+          newTradePdf.fileName,
+          `SurakshaPatra_${workType}_${expectedTag}_Aarav_Sharma_SP-TEST-${workType.toUpperCase()}.pdf`,
+        );
+        assert.equal(newTradePdf.buffer.subarray(0, 5).toString('utf8'), '%PDF-');
+        assert.ok(newTradePdf.buffer.length > 10000);
       }
     } finally {
       await generator.close();
